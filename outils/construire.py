@@ -9,10 +9,10 @@ logo=re.sub(r'\s+',' ',r('src/logo.svg')).replace('<svg ','<svg role="img" aria-
 S=lambda s:'<script>'+s+'</script>\n'
 corps='<style>\n'+fonts+r('src/style.css')+"""</style>
 <div id="app"><header class="g" id="hd"></header>
-<section class="st"><div id="v3"></div><div id="vf" hidden></div><div id="hm"></div><div id="co"></div><div id="pq"></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="ind" id="ind"></p></section><nav class="spn" id="sp"></nav>
+<section class="st"><div id="v3"></div><div id="vf" hidden></div><div id="hm"></div><div id="co"></div><div id="pq"></div><div id="so"></div><div id="zb"></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="ind" id="ind"></p></section><nav class="spn" id="sp"></nav>
 <div class="wk"><main class="li" id="li"></main><aside class="sd" id="sd"></aside></div></div>
 <dialog></dialog><div id="toast" role="status" hidden></div>
-"""+S(r('vendor/jspdf.umd.min.js'))+S(r('vendor/three.min.js'))+S('const DATA='+J+',LOGO='+json.dumps(logo)+';')+S('\n'.join(r('src/'+f) for f in('i18n.js','produits.js','rayon.js','vue3d.js')))+S(r('src/app.js'))
+"""+S(r('vendor/jspdf.umd.min.js'))+S(r('vendor/three.min.js'))+S('const PHOTOS='+(r('src/photos.json') if os.path.exists(p+'/src/photos.json') else '{"p":[],"a":{}}')+';')+S('const DATA='+J+',LOGO='+json.dumps(logo)+';')+S('\n'.join(r('src/'+f) for f in('i18n.js','photos.js','produits.js','rayon.js','vue3d.js')))+S(r('src/app.js'))
 titre='<title>Kirchhoff | Planification de rayon</title>\n'
 if os.environ.get('CORPS'): open(os.environ['CORPS'],'w',encoding='utf8').write(corps)
 open(p+'/index.html','w',encoding='utf8').write('<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+titre+'<meta name="description" content="Planification de rayons sanitaires Kirchhoff"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kirchhoff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png"><link rel="icon" href="icone-192.png">\n<style>[hidden]{display:none!important}</style>\n</head><body>\n'+corps+"<script>if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>\n</body></html>\n")

@@ -9,7 +9,7 @@ function onShelf(m,i){if(i[5])return true;const b=i[2]+i[4];return m.f.some(f=>i
 function type(m,i,a){const s=Produits.kind(a.d,a.g).s;if(i[5]==1)return'tray';if(s=='rods'||s=='roll'||s=='cistern'||i[5]==2)return'bare';return'bag'}
 const cache=new Map();
 function front(k,m,A,p,o){ // o:{title,color,lab}
- const key=k+p+o.title+(o.v||'');if(cache.has(key))return cache.get(key);norm(m);
+ const key=k+'|'+p+o.title+(o.v||'');if(cache.has(key))return cache.get(key);norm(m);
  const W=40*m.n,H=TOP+m.h+3,cv=document.createElement('canvas');cv.width=W*p;cv.height=(H+1)*p;const c=cv.getContext('2d');c.fillStyle='#e9e9e7';c.fillRect(0,0,cv.width,cv.height);
  c.save();c.scale(p,p);
  // fond perforé

@@ -6,6 +6,7 @@ Outil de composition de rayons sanitaires pour tablette, en français, néerland
 - L'aperçu du rayonnage se met à jour en perspective ou de face, avec les articles à leur place.
 - Si une longueur disponible est indiquée, l'outil propose les ajustements pour l'atteindre au mètre près.
 - Toucher un article dans la vue 3D ouvre sa fiche. « Présenter » parcourt le rayon en plein écran.
+- « Zoomer » isole un rayon, puis chaque produit.
 - Documents : synthèse PDF, dossier complet avec plans de pose, liste CSV, texte d'accompagnement.
 
 ## Utiliser
@@ -19,6 +20,7 @@ Ouvrir `index.html` dans un navigateur : tout est dans ce seul fichier. Une fois
 | `src/i18n.js` | Textes FR/NL/DE, familles, options |
 | `src/app.js` | Calcul du métrage, interface, documents |
 | `src/produits.js` | Illustrations des produits, d'après leur désignation |
+| `src/photos.js` | Chargement des photos |
 | `src/rayon.js`, `src/vue3d.js` | Rayon vu de face et en perspective |
 | `src/style.css` | Apparence |
 | `src/data.json` | Articles et positions, générés depuis les plans Excel |
@@ -26,6 +28,8 @@ Ouvrir `index.html` dans un navigateur : tout est dans ce seul fichier. Une fois
 Après une modification : `python3 outils/construire.py` (régénère `index.html` et `sw.js`).
 
 Si les plans Excel changent : `pip install openpyxl`, puis `python3 outils/extraire.py "dossier des plans"`, puis `python3 outils/construire.py`. L'extraction affiche les anomalies trouvées.
+
+Photos : si `src/photos.json` est présent, `construire.py` l'intègre à `index.html`. Ce fichier n'est pas dans le dépôt tant que Kirchhoff n'a pas donné son accord pour une publication ; sans lui, l'outil affiche des illustrations.
 
 Test du moteur : `node tests/moteur.js`.
 
