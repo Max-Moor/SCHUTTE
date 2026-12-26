@@ -29,7 +29,7 @@ Après une modification : `python3 outils/construire.py` (régénère `index.htm
 
 Si les plans Excel changent : `pip install openpyxl`, puis `python3 outils/extraire.py "dossier des plans"`, puis `python3 outils/construire.py`. L'extraction affiche les anomalies trouvées.
 
-Photos : si `src/photos.json` est présent, `construire.py` l'intègre à `index.html`. Ce fichier n'est pas dans le dépôt tant que Kirchhoff n'a pas donné son accord pour une publication ; sans lui, l'outil affiche des illustrations.
+Photos : `src/photos.json` contient les photos des catalogues Kirchhoff, rattachées aux numéros d'article.
 
 Test du moteur : `node tests/moteur.js`.
 

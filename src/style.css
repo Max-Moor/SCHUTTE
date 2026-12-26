@@ -109,7 +109,7 @@ a.bt{display:grid;place-items:center;text-decoration:none}.db label select{color
 @media(orientation:portrait) and (min-width:701px){.ix button{min-width:25px;font-size:15px}.ix .fin{padding:0 3px}}
 
 /* rayon seul */
-#zb button{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left,0px));bottom:14px;height:48px;padding:0 20px 0 16px;background:var(--red);color:#fff;font-weight:500;display:flex;align-items:center;gap:11px}
+#zb{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left,0px));bottom:14px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#zb button{pointer-events:auto;height:48px;padding:0 20px 0 16px;background:var(--red);color:#fff;font-weight:500;display:flex;align-items:center;gap:11px}
 #co:not(:empty)~#zb{display:none}.cc{grid-template-columns:128px minmax(0,1fr) 40px}.cc canvas{width:128px;height:128px;background:#f1f1ef}.cc .bt{min-height:44px;margin-top:10px}.cc strong{font-size:16px}
 #app.solo{grid-template-rows:0 minmax(0,1fr) auto!important;display:grid}#app.solo>header,#app.solo>.wk,#app.solo .ov,#app.solo .ind{display:none}#app.solo .st{grid-row:2;height:auto}#app.solo .spn{grid-row:3;padding-bottom:env(safe-area-inset-bottom,0px)}
 .sb{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:0 22px;background:rgba(255,255,255,.94);min-height:64px;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px))}.sb h2{font-size:21px;margin-right:auto;line-height:1.2}.sb h2 small{display:block;font-size:15px;font-weight:400;color:var(--mid)}.bk{min-height:48px;padding:0 16px 0 10px;display:flex;align-items:center;gap:10px;font-weight:500;border-right:1px solid var(--line)}.bk span{font-size:28px;line-height:1;margin-top:-4px}
@@ -125,3 +125,5 @@ a.bt{display:grid;place-items:center;text-decoration:none}.db label select{color
 #app.solo.prod #v3{right:min(400px,36%)}
 @media(max-width:800px),(orientation:portrait){#app.solo.prod #v3{right:0;bottom:46%}}
 @media(max-width:700px){#app.solo.prod #v3{bottom:52%}}
+#zb .rz{background:#fff;color:var(--ink);padding:0 18px}
+@media(max-width:700px){#zb{flex-direction:column;align-items:flex-start}#zb button{height:44px;font-size:14px}}

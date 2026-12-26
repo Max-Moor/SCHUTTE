@@ -154,7 +154,10 @@ const T={
   "illu": "Illustration, photo non disponible",
   "facing": "Largeur en rayon",
   "photo": "Photo",
-  "ind0": "Illustrations et profondeurs indicatives"
+  "ind0": "Illustrations et profondeurs indicatives",
+  "raz": "Réinitialiser les rayons",
+  "unraz": "Rétablir les rayons",
+  "razd": "Rayons réinitialisés"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -309,7 +312,10 @@ const T={
   "illu": "Illustratie, geen foto beschikbaar",
   "facing": "Breedte in het schap",
   "photo": "Foto",
-  "ind0": "Illustraties en dieptes ter indicatie"
+  "ind0": "Illustraties en dieptes ter indicatie",
+  "raz": "Schappen wissen",
+  "unraz": "Schappen terugzetten",
+  "razd": "Schappen gewist"
  },
  "de": {
   "sub": "Regalplanung",
@@ -464,7 +470,10 @@ const T={
   "illu": "Illustration, kein Foto verfügbar",
   "facing": "Breite im Regal",
   "photo": "Foto",
-  "ind0": "Abbildungen und Tiefen beispielhaft"
+  "ind0": "Abbildungen und Tiefen beispielhaft",
+  "raz": "Regale zurücksetzen",
+  "unraz": "Regale wiederherstellen",
+  "razd": "Regale zurückgesetzt"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});

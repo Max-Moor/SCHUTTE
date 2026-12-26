@@ -3,4 +3,3 @@ node_modules/
 *.xlsx
 *.pdf
 __pycache__/
-src/photos.json
