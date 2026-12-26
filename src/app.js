@@ -3,11 +3,12 @@ const A=DATA.a,M=DATA.m,$=s=>document.querySelector(s),MAX=23;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const IDS=CATS.map(c=>c.id),CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
-const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS]});
+const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS],q:0});
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const nl=(navigator.language||'fr').slice(0,2);
 let cfg={lang:T[nl]?nl:'fr',prio:[...IDS],hz:'n',...store.get('kr2-cfg',{})};
 let st={...fresh(),...store.get('kr2-now',{})};
+if(!(st.q>=0&&st.q<=CATS.length))st.q=0;
 const t=(k,v={})=>(T[cfg.lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const tr=o=>o[cfg.lang],li=['fr','nl','de'];
 const lab=s=>{s=s.replace('Plastitrenner','Plastiktrenner').replace('Tego - ','Tego ').replace(/(\d)mm/,'$1 mm');return cfg.lang=='de'||!LAB[s]?s:LAB[s][li.indexOf(cfg.lang)]};
@@ -88,7 +89,7 @@ function svg(k,col,det,hit){const m=mod(k),W=40*m.n;let h='';
  return `<svg viewBox="0 -1.4 ${W} ${m.h+5.6}" ${det?'':'aria-hidden="true"'} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif">${h}</svg>`}
 function wrap(s,mx,n){const o=[];let l='';for(let w of s.split(' ')){while(w.length>mx){if(l){o.push(l);l=''}o.push(w.slice(0,mx-1)+'-');w=w.slice(mx-1)}if((l+' '+w).trim().length>mx){o.push(l);l=w}else l=(l+' '+w).trim()}if(l)o.push(l);if(o.length>n){o.length=Math.max(n,0);if(n)o[n-1]=o[n-1].slice(0,mx-1)+'…'}return o}
 /* ---------- interface ---------- */
-const LINE='#3b4043',dlg=$('dialog');let open3='AB',mode='3d',v3=null,vk,vz=1,vh=null,vt='real';
+const LINE='#3b4043',dlg=$('dialog');let mode='3d',v3=null,vk,vz=1,vh=null,vt='real';
 const colOf=()=>LINE,catOf=k=>CATS.find(c=>c.o.some(o=>o[0]==k)),chosen=()=>st.order.filter(i=>met(st.sel[i]));
 const optsOf=k=>({title:tr(catOf(k).n),lab,v:cfg.lang+(k=='HZ1'?cfg.hz:'')});
 const frontOf=(k,p)=>Rayon.front(k,mod(k),A,p,optsOf(k));
@@ -96,18 +97,22 @@ const pname=()=>[st.client,st.city].filter(Boolean).join(', ')||t('newp');
 const ready=()=>sum()>0&&(!st.total||sum()==st.total);
 function paint(cv,k,p,hc){const f=frontOf(k,p);let src=f.cv,w=f.cv.width,h=f.H*f.p;if(hc){hc*=Math.min(2,devicePixelRatio||1);while(h/2>hc){const n=document.createElement('canvas');n.width=Math.ceil(w/2);n.height=Math.ceil(h/2);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,n.width,n.height);src=n;w=n.width;h=n.height}const s=hc/h;cv.width=Math.round(w*s);cv.height=Math.round(h*s)}else{cv.width=w;cv.height=h}
  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,cv.width,cv.height)}
-function render(){persist();document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();stage();rows();side()}
+function render(){persist();document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();stage();quiz();side()}
 function head(){$('#hd').innerHTML=LOGO+`<span class="ap">${t('sub')}</span><button id="pj" data-a="proj">${esc(pname())}</button><button class="t" id="bf" data-a="files">${t('files')}</button><button class="t" id="bs" data-a="set">${t('set')}</button><div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(l=>`<button id="l-${l}" data-a="lang" data-v="${l}" aria-pressed="${l==cfg.lang}">${l.toUpperCase()}</button>`).join('')}</div>`}
 function stage(){const ch=chosen();
  $('#tl').innerHTML=`<b>${sum()} m</b>${st.total?`<span>/ ${st.total} m</span>`:''}`;
  $('#tr').innerHTML=`${mode=='3d'&&ch.length?`<button class="ar" id="pv" data-a="foc" data-v="-1" aria-label="${t('prev')}">‹</button><button class="ar" id="nx" data-a="foc" data-v="1" aria-label="${t('nxt')}">›</button><button id="al" data-a="all3">${t('all')}</button>`:''}${v3?`<button id="m3" data-a="mode" data-v="3d" aria-pressed="${mode=='3d'}">${t('v3')}</button>`:''}<button id="mf" data-a="mode" data-v="f" aria-pressed="${mode=='f'}">${t('vf')}</button>`;
- $('#ind').textContent=ch.length&&mode=='3d'?t('ind'):'';$('#emp').textContent=ch.length?'':t('empty');
+ $('#ind').textContent=ch.length&&mode=='3d'?t('ind'):'';
  $('#v3').hidden=mode!='3d';$('#vf').hidden=mode=='3d';
  if(mode=='3d'&&v3)v3.set(ch.map(i=>({k:st.sel[i]+(st.sel[i]=='HZ1'?cfg.hz:''),m:mod(st.sel[i]),o:optsOf(st.sel[i])})),A);
  else{$('#vf').innerHTML=`<div>${ch.map(i=>`<button data-a="view" data-v="${st.sel[i]}" aria-label="${esc(tr(CAT[i].n))}"><canvas></canvas><i>${codes(st.sel[i])}</i></button>`).join('')}</div>`;document.querySelectorAll('#vf button').forEach(b=>paint(b.firstChild,b.dataset.v,14,b.clientHeight||300))}}
-function rows(){const y=$('#li').scrollTop;$('#li').innerHTML=`<div class="hd g"><span>${t('fam')}</span><span>${t('opt')}</span><span>${t('code')}</span><span>${t('mt')}</span></div>`+CATS.map(c=>{const k=st.sel[c.id],o=open3==c.id;
- return `<button class="rw g" id="r-${c.id}" data-a="row" data-v="${c.id}" aria-expanded="${o}"><b>${tr(c.n)}</b><span class="o ${k?'':'z'}">${k?optName(k):'–'}</span><span class="c">${k?(M[k].n>1?M[k].c[0]+' – '+M[k].c.at(-1):M[k].c[0]):''}</span><span class="n ${k?'':'z'}">${met(k)}</span></button>${o?`<div class="ex g"><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-label="${esc(tr(c.n))}"><div><button class="pk" id="p-0" role="radio" aria-checked="${!k}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong>${met(x[0])} m, ${tr(x[1]).replace(/^(Cuisine|À |Du |Van |Von |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Choix|Cuivre)/,s=>cfg.lang=='fr'?s.toLowerCase():s)}</strong><small>${t('refs',{n:nart(x[0])})}</small></button><button class="dt" id="t-${x[0]}" data-a="view" data-v="${x[0]}">${t('see')}</button></div>`).join('')}</div></div>`:''}`}).join('');
- document.querySelectorAll('#li canvas').forEach(e=>paint(e,e.dataset.k,14,166));$('#li').scrollTop=y}
+const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |Du |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
+function quiz(){const N=CATS.length,q=st.q,c=CATS[q],e=$('#li'),nav=`<div class="ix" role="group" aria-label="${t('fams')}">${CATS.map((x,i)=>`<button id="q-${i}" data-a="q" data-v="${i}" class="${x.id in st.sel?'ok':''}" ${i==q?'aria-current="step"':''} aria-label="${i+1}. ${esc(tr(x.n))}">${i+1}</button>`).join('')}<button id="q-${N}" data-a="q" data-v="${N}" class="fin" ${q==N?'aria-current="step"':''}>${t('recap')}</button></div>`;
+ if(q==N){e.innerHTML=`<div class="qz g">${nav}<h1>${t('recap')}</h1></div><div class="hd g"><span>${t('fam')}</span><span>${t('opt')}</span><span>${t('code')}</span><span>${t('mt')}</span></div>`+CATS.map((c,i)=>{const k=st.sel[c.id];return`<button class="rw g" id="r-${c.id}" data-a="q" data-v="${i}"><b>${tr(c.n)}</b><span class="o ${k?'':'z'}">${k?optName(k):c.id in st.sel?t('none'):t('todo')}</span><span class="c">${k?(M[k].n>1?M[k].c[0]+' – '+M[k].c.at(-1):M[k].c[0]):''}</span><span class="n ${k?'':'z'}">${met(k)}</span></button>`}).join('')+`<div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${N-1}">${t('back')}</button></div>`;return}
+ const k=st.sel[c.id],done=c.id in st.sel;
+ e.innerHTML=`<div class="qz g">${nav}<h1 id="qt">${tr(QS[c.id])}</h1><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-labelledby="qt"><div><button class="pk" id="p-0" role="radio" aria-checked="${k===''}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong><i></i>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i>${met(x[0])} m, ${low(tr(x[1]))}</strong></button><div class="rf"><small>${t('refs',{n:nart(x[0])})}</small><button class="dt" id="t-${x[0]}" data-a="view" data-v="${x[0]}">${t('see')}</button></div></div>`).join('')}</div></div>
+ <div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${q-1}" ${q?'':'disabled'}>${t('back')}</button><button class="bt p" id="fw" data-a="q" data-v="${q+1}" ${done?'':'disabled'}>${t(q==N-1?'recap':'next')}</button></div>`;
+ e.querySelectorAll('canvas').forEach(x=>paint(x,x.dataset.k,14,116))}
 let acts=[];const act=x=>acts.push(x)-1;
 function side(){acts=[];const n=sum(),d=st.total?st.total-n:0,ch=chosen(),a=advise(),tp=tips(),ok=ready();
  $('#sd').innerHTML=`<h2>${t('rec')}</h2><dl><div><dt>${t('len')}</dt><dd>${n} m</dd></div><div><dt>${t('avail')}</dt><dd class="sp"><button id="am" data-a="av" data-v="-1" aria-label="${t('less')}" ${st.total?'':'disabled'}>−</button><output class="${st.total?'':'u'}">${st.total?st.total+' m':t('undef')}</output><button id="ap" data-a="av" data-v="1" aria-label="${t('more')}" ${st.total<MAX?'':'disabled'}>+</button></dd></div>
@@ -184,15 +189,15 @@ const swapIn=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]};
 const X={
  lang(b){cfg.lang=b.dataset.v;Rayon.clear();keep(b,render)},proj(){projDlg()},files(){filesDlg()},set(){setDlg()},ord(){ordDlg()},close(){dlg.close()},
  mode(b){mode=b.dataset.v;keep(b,stage)},all3(){v3.touched=false;v3.fit()},foc(b){v3.focus((v3.i??(b.dataset.v>0?-1:0))+ +b.dataset.v)},
- row(b){open3=open3==b.dataset.v?null:b.dataset.v;keep(b,rows);const e=$('#r-'+b.dataset.v);if(open3)e.scrollIntoView({block:'nearest'}),e.nextElementSibling.scrollIntoView({block:'nearest'})},
- pick(b){const o=$('.op').scrollLeft;st.sel[open3]=b.dataset.v;keep(b,render);$('.op').scrollLeft=o},
+ q(b){st.q=+b.dataset.v;const id=b.id;persist();quiz();$('#li').scrollTop=0;$('.ix [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});const n=$('#'+id);(n&&!n.disabled?n:$('.ix [aria-current]'))?.focus({preventScroll:true})},
+ pick(b){const o=$('.op').scrollLeft,y=$('#li').scrollTop;st.sel[CATS[st.q].id]=b.dataset.v;keep(b,render);$('.op').scrollLeft=o;$('#li').scrollTop=y},
  av(b){const d=+b.dataset.v;st.total=!st.total&&d>0?Math.max(1,sum()):Math.min(MAX,Math.max(0,st.total+d));persist();keep(b,()=>{stage();side()})},
  act(b){Object.assign(st.sel,acts[b.dataset.v]);render()},fix(){const s=solve(st.total,st.sel);if(s)st.sel=s;render()},
  view(b){view(b.dataset.v)},vt(b){vt=b.dataset.v;const h=vh;view(vk);if(h)hit(h,'plan')},z(b){vz=Math.min(3.5,Math.max(.35,vz*(b.dataset.v>0?1.3:1/1.3)));draw()},hit(b){hit(+b.dataset.v,'list')},
  mv(b){const ch=chosen(),i=ch.indexOf(b.dataset.v);swapIn(st.order,st.order.indexOf(b.dataset.v),st.order.indexOf(ch[i+ +b.dataset.d]));ordDlg();render()},
  pr(b){const i=cfg.prio.indexOf(b.dataset.v),y=dlg.scrollTop;swapIn(cfg.prio,i,i+ +b.dataset.d);setDlg();dlg.scrollTop=y;render()},prr(){cfg.prio=[...IDS];setDlg();render()},
  save(){const l=store.get('kr2-files',[]).filter(f=>f.k!=st.k);l.unshift(JSON.parse(JSON.stringify(st)));const ok=store.set('kr2-files',l);if(dlg.open)filesDlg();toast(t(ok?'saved':'nosave'))},
- new(){st=fresh();open3='AB';dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get('kr2-files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};dlg.close();render()}},
+ new(){st=fresh();dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get('kr2-files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};dlg.close();render()}},
  del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent=t('del2');return}store.set('kr2-files',store.get('kr2-files',[]).filter(f=>f.k!=b.dataset.v));filesDlg()},
  csv(){saveFile(fname('.csv'),new Blob([csvText()],{type:'text/csv'}))},pdf(b){saveFile(fname(b.dataset.v=='1'?' dossier.pdf':'.pdf'),makePDF(b.dataset.v=='1').output('blob'))},
  mail(){small(t('mail'),`<textarea id="mx" rows="17" aria-label="${t('mail')}"></textarea><button class="bt p" data-a="copy">${t('copy')}</button>`);$('#mx').value=mailText()},

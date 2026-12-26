@@ -11,7 +11,7 @@
 :root{--ink:#1d1d1b;--mid:#5c6062;--line:#d2d4d3;--soft:#f3f3f1;--stage:#e9e9e7;--red:#c40018;--bg:#fff;color-scheme:light}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}html{-webkit-text-size-adjust:100%;background:#fff}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 "Fira Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
-#app{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(230px,46%) minmax(0,1fr)}
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(230px,42%) minmax(0,1fr)}
 button,input,select,textarea{font:inherit;color:inherit;border-radius:0}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}button[disabled]{cursor:default;color:#a4a7a6}
 h1,h2,h3,p{margin:0;font-weight:600}p{font-weight:400}h2{font-size:17px}h3{font-size:19px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -34,7 +34,7 @@ header .t{min-height:44px;white-space:nowrap}.lg{display:flex;gap:2px}.lg button
 .rw{min-height:52px;border-bottom:1px solid var(--line)}.rw b{font-weight:500}.rw .n{text-align:right;font-weight:600}.rw .c{color:var(--mid);font-size:15px}.rw .z{color:#8b8f90;font-weight:400}.hd :nth-child(4){text-align:right}
 .rw::after{content:"";width:8px;height:8px;border:solid var(--mid);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);justify-self:end}.rw[aria-expanded=true]{border-bottom-color:transparent}.rw[aria-expanded=true] b{font-weight:600}.rw[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
 .ex{border-bottom:1px solid var(--line);padding-bottom:20px}.ex>p{color:var(--mid);margin-bottom:14px}
-.op{display:flex;gap:22px;overflow-x:auto;padding:3px}.op>div{flex:none}.op .pk{display:block;border-bottom:3px solid transparent;padding-bottom:10px}.op .im{height:176px;background:var(--stage);padding:10px 14px 0;display:flex;align-items:flex-end;justify-content:center;min-width:112px}.op canvas{height:166px;width:auto;display:block}
+.op{display:flex;gap:22px;overflow-x:auto;padding:3px}.op>div{flex:none}.op .pk{display:block;border-bottom:3px solid transparent;padding-bottom:10px}.op .im{height:126px;background:var(--stage);padding:10px 14px 0;display:flex;align-items:flex-end;justify-content:center;min-width:84px}.op canvas{height:116px;width:auto;display:block}
 .op .pk[aria-checked=true]{border-color:var(--red)}.op strong{display:block;font-weight:500;margin-top:10px;max-width:250px}.op .pk[aria-checked=true] strong{font-weight:600}.op small{font-size:14px;color:var(--mid)}.op .dt{min-height:44px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#a4a7a6;font-size:15px}
 .nn{font-size:30px;color:#8b8f90;align-self:center;padding-bottom:10px}
 dl{margin:8px 0 0}dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:38px;border-bottom:1px solid var(--line)}dt{color:var(--mid)}dd{margin:0;font-weight:500;text-align:right}dl .al{color:var(--red);font-weight:600}
@@ -54,9 +54,20 @@ select{height:46px;border:1px solid #8b8f90;background:#fff;padding:0 10px;width
 @media(orientation:portrait){#app{grid-template-rows:auto 34% minmax(0,1fr)}}
 @media(max-width:1000px){header .ap{display:none}.wk{grid-template-columns:minmax(0,1fr) 288px}.hd,.rw{grid-template-columns:minmax(120px,4fr) minmax(90px,5fr) 44px 18px}.rw .c,.hd :nth-child(3){display:none}.hd :nth-child(4){grid-column:3}.dv{grid-template-columns:minmax(0,1fr);grid-template-rows:55% 45%}.dl{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:700px){.g{padding-left:16px;padding-right:16px}html,body{height:auto}#app{height:auto;display:block}header{flex-wrap:wrap;gap:0 16px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:4px}header svg{height:19px}header svg{margin-right:auto}#pj{order:8;flex:1;margin:0}.lg{order:9}header{row-gap:0}#pj,.lg{flex-basis:0}.lg{flex:none}#al{display:none}header::before{content:'';order:7;width:100%}.st{height:260px;position:sticky;top:0;z-index:3}.wk{display:block}.li,.sd{overflow:visible}.hd{display:none}.rw{grid-template-columns:minmax(0,1fr) auto 18px}.rw .o{grid-column:1;grid-row:2;font-size:14px;color:var(--mid);padding-bottom:8px}.rw b{padding-top:8px}.rw .n{grid-row:1/3;grid-column:2}.rw::after{grid-row:1/3;grid-column:3}.ind{display:none}.ov.tl span{display:none}.dh{flex-wrap:wrap;padding-left:16px}.dh h3{width:calc(100% - 60px);font-size:17px}.dh h3 span{display:block;margin:0}.dh .x.cl{position:absolute;right:6px;top:8px}.ov.tr button{padding:0 8px}}
+
+.li{display:flex;flex-direction:column;padding-bottom:0}.qz{flex:1 0 auto}.qz h1{font-size:23px;line-height:1.2;margin-top:14px}.qz p{color:var(--mid);margin:3px 0 14px}
+.ix{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);margin-inline:-10px}.ix button{flex:1 0 40px;height:46px;text-align:center;color:#8b8f90}.ix .fin{flex:0 0 auto;padding:0 10px}.ix .ok{color:var(--ink)}.ix [aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px var(--red)}
+.op .pk{border:0;padding-bottom:0}.op{flex-wrap:wrap;gap:14px;overflow:visible}.op strong{display:flex;gap:9px;width:0;min-width:100%;line-height:1.3}.op strong i{flex:none;width:18px;height:18px;border:1.5px solid var(--mid);border-radius:50%;margin-top:1px}.op [aria-checked=true] i{border:5.5px solid var(--red)}.op [aria-checked=true] .im{outline:2px solid var(--ink)}
+.rf{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-left:27px}
+.ft{display:flex;justify-content:space-between;gap:12px;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding-block:8px;margin-top:10px}.ft .bt{width:auto;min-width:150px;margin:0}
+.rw::after{transform:rotate(-45deg)}
+
+@media(max-width:700px){.op>div{width:calc(50% - 11px)}.op canvas{max-width:100%;height:auto;max-height:116px}.ft{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}.ft .bt{flex:1;min-width:0}.ix button{flex-basis:44px}}
+.op>div+div .pk{min-width:146px}
+@media(orientation:landscape) and (min-width:701px) and (max-width:1120px),(orientation:landscape) and (min-width:701px) and (max-height:800px){#app{grid-template-rows:auto minmax(210px,39%) minmax(0,1fr)}.wk{grid-template-columns:minmax(0,1fr) 284px}.sd{padding-inline:18px}.op{gap:12px}.op .im{height:98px;padding:7px 8px 0}.op canvas{height:91px}.op>div+div .pk{min-width:118px}.op strong{font-size:15px;gap:7px}.rf{gap:8px;padding-left:25px}.qz h1{font-size:21px;margin-top:10px}.qz p{margin-bottom:10px;font-size:15px}.ft{margin-top:0}}
 </style>
 <div id="app"><header class="g" id="hd"></header>
-<section class="st"><div id="v3"></div><div id="vf" hidden></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="emp" id="emp"></p><p class="ind" id="ind"></p></section>
+<section class="st"><div id="v3"></div><div id="vf" hidden></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="ind" id="ind"></p></section>
 <div class="wk"><main class="li" id="li"></main><aside class="sd" id="sd"></aside></div></div>
 <dialog></dialog><div id="toast" role="status" hidden></div>
 <script>/** @license
@@ -485,7 +496,7 @@ const T={
   "prev": "Élément précédent",
   "nxt": "Élément suivant",
   "all": "Vue d’ensemble",
-  "empty": "Aucun élément. Sélectionnez une famille ci-dessous.",
+  "empty": "Le rayon est vide.",
   "ind": "Illustrations et profondeurs indicatives",
   "fams": "Familles",
   "none": "Aucun",
@@ -574,7 +585,11 @@ const T={
   "page": "Page",
   "newa": "nouvel assortiment",
   "unit": "Élément",
-  "ok": "Terminé"
+  "ok": "Terminé",
+  "next": "Suivant",
+  "back": "Précédent",
+  "recap": "Synthèse",
+  "todo": "À compléter"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -592,7 +607,7 @@ const T={
   "prev": "Vorig element",
   "nxt": "Volgend element",
   "all": "Overzicht",
-  "empty": "Nog geen elementen. Kies hieronder een groep.",
+  "empty": "Het schap is leeg.",
   "ind": "Illustraties en dieptes ter indicatie",
   "fams": "Productgroepen",
   "none": "Geen",
@@ -681,7 +696,11 @@ const T={
   "page": "Pagina",
   "newa": "nieuw assortiment",
   "unit": "Element",
-  "ok": "Klaar"
+  "ok": "Klaar",
+  "next": "Volgende",
+  "back": "Vorige",
+  "recap": "Samenvatting",
+  "todo": "Nog in te vullen"
  },
  "de": {
   "sub": "Regalplanung",
@@ -699,7 +718,7 @@ const T={
   "prev": "Vorige Einheit",
   "nxt": "Nächste Einheit",
   "all": "Gesamtansicht",
-  "empty": "Noch keine Einheiten. Wählen Sie unten ein Sortiment.",
+  "empty": "Das Regal ist leer.",
   "ind": "Abbildungen und Tiefen beispielhaft",
   "fams": "Sortimente",
   "none": "Keine",
@@ -788,7 +807,11 @@ const T={
   "page": "Seite",
   "newa": "neues Sortiment",
   "unit": "Einheit",
-  "ok": "Fertig"
+  "ok": "Fertig",
+  "next": "Weiter",
+  "back": "Zurück",
+  "recap": "Übersicht",
+  "todo": "Noch offen"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});
@@ -819,6 +842,20 @@ const CATS=[
  o:[['RS1',L3('Galvanisé','Verzinkt','Verzinkt')],['RS2',L3('Galvanisé + cuivre','Verzinkt + koper','Verzinkt + Kupfer')],['RS3',L3('Galvanisé + multicouche','Verzinkt + meerlagen','Verzinkt + Mehrschichtverbund')],['RS4_RS5',L3('Galvanisé + cuivre + multicouche','Verzinkt + koper + meerlagen','Verzinkt + Kupfer + Mehrschichtverbund')]]}];
 const LAB={'Küchenabläufe':['Évacuation cuisine','Keukenafvoer'],'Ablauftechnik':['Technique d’évacuation','Afvoertechniek'],'Badabläufe':['Évacuation salle de bains','Badkamerafvoer'],'SifonShop mit Produktaufkleber':['SifonShop avec étiquettes produit','SifonShop met productstickers'],'Heizungszubehör':['Accessoires de chauffage','Verwarmingstoebehoren'],'Heizungsinstallation':['Installation de chauffage','Verwarmingsinstallatie'],'Tego Plastiktrenner':['Séparateurs plastique Tego','Tego kunststof scheiders'],'Rohrbefestigungen':['Fixation de tubes','Buisbevestiging'],'Armatureninstallation':['Robinetterie','Kranen'],'Flex - Verlängerungen':['Flexibles','Flexibels'],'Schlauchinstallation':['Tuyaux','Slangen'],'Reparatur & Pflege':['Réparation','Herstelling'],'Dichtungen':['Joints','Dichtingen'],'WC Installation':['WC','WC'],'Schallschutz':['Isolation phonique','Geluidsisolatie'],'Kupfer-Steck':['Emboîtables','Steek'],'Steckfittings':['Emboîtables','Steek'],'Boden schräg einhängen':['Tablette à accrocher inclinée','Legplank schuin hangen'],'Messing chrom':['Laiton chromé','Messing chroom'],'Rotguss':['Bronze','Brons'],'Werkzeug':['Outils','Gereedschap'],'Schraubfittings':['Raccords à visser','Schroeffittingen'],'Pressfittings':['Raccords à sertir','Persfittingen'],'Rohrständer groß':['Grand support de tubes','Grote buizenhouder'],'Gewindestab, M8 x 1000 mm':['Tige filetée M8 × 1000 mm','Draadstang M8 × 1000 mm'],'HDPE-Rohr, Ø 20 mm, Stange 2 m':['Tube PEHD Ø 20 mm, barre 2 m','HDPE-buis Ø 20 mm, stang 2 m'],'HDPE-Rohr, Ø 25 mm, Stange 2 m':['Tube PEHD Ø 25 mm, barre 2 m','HDPE-buis Ø 25 mm, stang 2 m'],'HDPE-Rohr, Ø 32 mm, Stange 2 m':['Tube PEHD Ø 32 mm, barre 2 m','HDPE-buis Ø 32 mm, stang 2 m']};
 const GRP={'Kupfer-Löt':['Cuivre à souder','Koper solderen','Kupfer-Löt'],'Kleindichtungen':['Petits joints','Kleine dichtingen','Kleindichtungen'],'Rohrbefestigung':['Fixation de tubes','Buisbevestiging','Rohrbefestigung'],'HDPE-Kunststoff':['Raccords PEHD','HDPE-fittingen','HDPE-Kunststoff'],'HeizungZubehör':['Accessoires de chauffage','Verwarmingstoebehoren','Heizungszubehör'],'MSVR-Schraub':['Multicouche à visser','Meerlagen schroeven','MSVR-Schraub'],'Badsifons/Ablauf':['Siphons et évacuation de bain','Badkamersifons en afvoer','Badsifons/Ablauf'],'MSVR-Press':['Multicouche à sertir','Meerlagen persen','MSVR-Press'],'Küchensifons/Ab':['Siphons et évacuation de cuisine','Keukensifons en afvoer','Küchensifons/Ablauf'],'Schlauchklemmen':['Colliers de serrage','Slangklemmen','Schlauchklemmen'],'Ventile/Ventilo':['Vannes','Kranen','Ventile'],'Verzinkte-Rohrdo':['Mamelons et tubes galvanisés','Verzinkte pijpnippels','Verzinkte Rohrdoppelnippel'],'Kupfer-Press':['Cuivre à sertir','Koper persen','Kupfer-Press'],'WC-Zubehör':['Accessoires de WC','Wc-toebehoren','WC-Zubehör'],'Flexible Verlängerung':['Flexibles','Flexibele verlengingen','Flexible Verlängerung'],'Mischdüsen':['Mousseurs','Straalbrekers','Mischdüsen'],'4020 VerzinkteFittin':['Raccords galvanisés','Verzinkte fittingen','Verzinkte Fittings'],'Inst-Zubehör':['Accessoires d’installation','Installatietoebehoren','Installationszubehör'],'Kupfer-Dicht/Zub':['Étanchéité et accessoires','Dichting en toebehoren','Dichtung/Zubehör'],'GA-/Eckventile':['Vannes d’équerre et d’appareil','Hoek- en toestelkranen','Geräte-/Eckventile'],'Auslaufventile':['Robinets de puisage','Tapkranen','Auslaufventile'],'Gew-FitMesChrom':['Raccords laiton chromé','Fittingen messing chroom','Gewindefittings Messing Chrom'],'Gew-FitMesBlank':['Raccords laiton brut','Fittingen messing blank','Gewindefittings Messing blank'],'Durchgangskglha':['Vannes à bille','Kogelkranen','Durchgangskugelhähne'],'Ablaufverbinder':['Raccords d’évacuation','Afvoerverbinders','Ablaufverbinder'],'Gew-FitRotguß':['Raccords en bronze','Bronzen fittingen','Gewindefittings Rotguss'],'HDPE-Rohre':['Tubes PEHD','HDPE-buizen','HDPE-Rohre'],'MessingSchraub':['Raccords laiton pour tuyaux','Messing slangkoppelingen','Messing-Schraub'],'Griffe/Oberteil':['Têtes et poignées de robinet','Kraanbovendelen en grepen','Griffe/Oberteile'],'Kupfer-Steck':['Cuivre emboîtable','Koper steek','Kupfer-Steck'],'Reparatur-/Pflege':['Réparation et entretien','Herstelling en onderhoud','Reparatur/Pflege'],'Quetschverschraubung':['Raccords à compression','Knelkoppelingen','Quetschverschraubung'],'Abwasser-/Zulauf':['Tuyaux d’arrivée et de vidange','Toevoer- en afvoerslangen','Abwasser-/Zulaufschläuche'],'MSVR-Werkzeuge':['Outils multicouche','Gereedschap meerlagen','MSVR-Werkzeuge'],'MSVR-Stangen/Rol':['Tubes multicouches','Meerlagenbuizen','MSVR-Stangen/Rollen'],'WCAnschlussstut':['Raccordement de WC','Wc-aansluiting','WC-Anschlussstutzen'],'Rohrreinigung':['Débouchage','Ontstopping','Rohrreinigung'],'Schallschutz':['Isolation phonique','Geluidsisolatie','Schallschutz'],'S-/HU-Ausläufe':['Becs de robinet','Kraanuitlopen','S-/HU-Ausläufe'],'Kupfer-Stangen':['Tubes cuivre','Koperbuizen','Kupfer-Stangen'],'HDPE-Messing':['Raccords laiton pour PEHD','Messing voor HDPE','HDPE-Messing'],'Kupfer-Werkzeuge':['Outils cuivre','Gereedschap koper','Kupfer-Werkzeuge'],'Badausst Zubehör':['Accessoires de bain','Badkamertoebehoren','Badausstattung'],'WC-Druckspüler':['Robinets de chasse','Wc-drukspoelers','WC-Druckspüler'],'Geschirrbrausen':['Douchettes de cuisine','Vaatdouches','Geschirrbrausen'],'WC-Spülkästen':['Réservoirs de WC','Wc-spoelbakken','WC-Spülkästen'],'S-Anschlüsse':['Raccords excentriques','S-koppelingen','S-Anschlüsse'],'Badausst Papierhalter':['Porte-papier','Papierhouders','Papierhalter']};
+
+const QS={
+AB:L3('Quel rayon d’évacuation ?','Welk schap voor afvoer?','Welches Regal für Abläufe?'),
+IN:L3('Quel rayon d’installation ?','Welk schap voor installatie?','Welches Regal für Installation?'),
+MS:L3('Un rayon de raccords en laiton et bronze ?','Een schap met fittingen in messing en brons?','Ein Regal für Fittings aus Messing und Rotguss?'),
+HZ:L3('Un rayon de chauffage, avec ou sans fixation ?','Een verwarmingsschap, met of zonder bevestiging?','Ein Heizungsregal, mit oder ohne Rohrbefestigung?'),
+MSV:L3('Raccords multicouches : à visser, à sertir ou les deux ?','Meerlagenfittingen: schroeven, persen of beide?','Mehrschichtverbund-Fittings: Schrauben, Pressen oder beides?'),
+KU:L3('Quel rayon de cuivre à souder ?','Welk schap voor koper solderen?','Welches Regal für Kupfer Löten?'),
+KP:L3('Un rayon de cuivre à sertir ?','Een schap voor koper persen?','Ein Regal für Kupfer Pressen?'),
+VZ:L3('Quel rayon de raccords galvanisés ?','Welk schap voor verzinkte fittingen?','Welches Regal für verzinkte Fittings?'),
+KW:L3('Quel rayon PEHD pour l’eau froide ?','Welk HDPE-schap voor koud water?','Welches HDPE-Regal für Kaltwasser?'),
+WC:L3('Un rayon de réservoirs et raccordements WC ?','Een schap met wc-spoelbakken en aansluitingen?','Ein Regal für WC-Spülkästen und Anschlüsse?'),
+RB:L3('Un rayon complet de fixation de tubes ?','Een volledig schap voor buisbevestiging?','Ein komplettes Regal für Rohrbefestigung?'),
+RS:L3('Quels tubes et barres ?','Welke buizen en stangen?','Welche Rohre und Stangen?')};
 
 // Illustrations des produits, déduites de la désignation (forme) et de la matière.
 const Produits=(()=>{
@@ -1018,7 +1055,10 @@ floor(){this.deco.clear();const L=Math.max(this.len,1),S=64,c=document.createEle
  q.strokeStyle=q.fillStyle='#4a4f52';q.lineWidth=u/70;q.beginPath();q.moveTo(u,170);q.lineTo(u*(L+1),170);for(let i=0;i<=L;i++){q.moveTo(u*(i+1),158);q.lineTo(u*(i+1),182)}q.stroke();q.font=`500 ${u*.17}px "Fira Sans",Arial`;q.textAlign='center';for(let i=0;i<=L;i++)q.fillText(i+' m',u*(i+1),182+u*.17);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const D=256/u,me=new THREE.Mesh(new THREE.PlaneGeometry(L+2,D),new THREE.MeshBasicMaterial({map:t}));me.rotation.x=-Math.PI/2;me.position.set(L/2,.001,D/2-.02);this.deco.add(me);
  if(!this.len){const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,2.1,.4)),new THREE.LineBasicMaterial({color:0x5c6062}));e.position.set(.5,1.05,.2);this.deco.add(e)}}
-fit(now){const L=Math.max(this.len,1),a=this.cam.aspect,t=Math.tan(14*Math.PI/180),yaw=L>9?-.34:-.42,w=L*Math.cos(yaw)+.5;this.go({x:L/2,y:L>5?1.16:1.24,yaw,pit:.09,d:Math.max(1.5/t,w/2/(t*a)*(1+Math.min(.16,L*.01))+L*.1)},now)}
+fit(now){const L=Math.max(this.len,1),t=Math.tan(14*Math.PI/180),h=t*this.cam.aspect,yaw=L>9?-.34:-.42,c=Math.cos(yaw),n=Math.sin(-yaw),d=Math.max(1.5/t+L/2*n*.75,(L/2*c+.25)/h+L/2*n+.5);
+ // recentre : l'extrémité proche paraît plus large que l'extrémité éloignée
+ let lo=0,hi=L;for(let i=0;i<24;i++){const x=(lo+hi)/2,g=x*c/(d-x*n),r=(L-x)*c/(d+(L-x)*n);g>r?hi=x:lo=x}const x=(lo+hi)/2,k=Math.max(1.5/t+x*n*.75,(x*c+.25)/h+x*n+.4);
+ this.go({x,y:L>5?1.16:1.24,yaw,pit:.09,d:k},now)}
 face(){const L=Math.max(this.len,1),t=Math.tan(14*Math.PI/180);this.touched=true;this.go({x:L/2,y:1.1,yaw:0,pit:.02,d:Math.max(1.36/t,(L+.3)/2/(t*this.cam.aspect))+.4})}
 focus(j){const l=[...this.map.values()].sort((a,b)=>a.userData.x-b.userData.x);if(!l.length)return;this.i=(j+l.length)%l.length;const m=l[this.i].userData,t=Math.tan(14*Math.PI/180);this.touched=true;this.go({x:m.x+m.n/2,y:1.27,yaw:-.2,pit:.05,d:Math.max(1.42/t,(m.n+.3)/2/(t*this.cam.aspect))+.4})}
 go(g,now){this.g={...this.g,...g};if(now||matchMedia('(prefers-reduced-motion:reduce)').matches)this.v={...this.g};this.draw()}
@@ -1042,11 +1082,12 @@ const A=DATA.a,M=DATA.m,$=s=>document.querySelector(s),MAX=23;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const IDS=CATS.map(c=>c.id),CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
-const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS]});
+const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS],q:0});
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const nl=(navigator.language||'fr').slice(0,2);
 let cfg={lang:T[nl]?nl:'fr',prio:[...IDS],hz:'n',...store.get('kr2-cfg',{})};
 let st={...fresh(),...store.get('kr2-now',{})};
+if(!(st.q>=0&&st.q<=CATS.length))st.q=0;
 const t=(k,v={})=>(T[cfg.lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const tr=o=>o[cfg.lang],li=['fr','nl','de'];
 const lab=s=>{s=s.replace('Plastitrenner','Plastiktrenner').replace('Tego - ','Tego ').replace(/(\d)mm/,'$1 mm');return cfg.lang=='de'||!LAB[s]?s:LAB[s][li.indexOf(cfg.lang)]};
@@ -1127,7 +1168,7 @@ function svg(k,col,det,hit){const m=mod(k),W=40*m.n;let h='';
  return `<svg viewBox="0 -1.4 ${W} ${m.h+5.6}" ${det?'':'aria-hidden="true"'} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif">${h}</svg>`}
 function wrap(s,mx,n){const o=[];let l='';for(let w of s.split(' ')){while(w.length>mx){if(l){o.push(l);l=''}o.push(w.slice(0,mx-1)+'-');w=w.slice(mx-1)}if((l+' '+w).trim().length>mx){o.push(l);l=w}else l=(l+' '+w).trim()}if(l)o.push(l);if(o.length>n){o.length=Math.max(n,0);if(n)o[n-1]=o[n-1].slice(0,mx-1)+'…'}return o}
 /* ---------- interface ---------- */
-const LINE='#3b4043',dlg=$('dialog');let open3='AB',mode='3d',v3=null,vk,vz=1,vh=null,vt='real';
+const LINE='#3b4043',dlg=$('dialog');let mode='3d',v3=null,vk,vz=1,vh=null,vt='real';
 const colOf=()=>LINE,catOf=k=>CATS.find(c=>c.o.some(o=>o[0]==k)),chosen=()=>st.order.filter(i=>met(st.sel[i]));
 const optsOf=k=>({title:tr(catOf(k).n),lab,v:cfg.lang+(k=='HZ1'?cfg.hz:'')});
 const frontOf=(k,p)=>Rayon.front(k,mod(k),A,p,optsOf(k));
@@ -1135,18 +1176,22 @@ const pname=()=>[st.client,st.city].filter(Boolean).join(', ')||t('newp');
 const ready=()=>sum()>0&&(!st.total||sum()==st.total);
 function paint(cv,k,p,hc){const f=frontOf(k,p);let src=f.cv,w=f.cv.width,h=f.H*f.p;if(hc){hc*=Math.min(2,devicePixelRatio||1);while(h/2>hc){const n=document.createElement('canvas');n.width=Math.ceil(w/2);n.height=Math.ceil(h/2);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,n.width,n.height);src=n;w=n.width;h=n.height}const s=hc/h;cv.width=Math.round(w*s);cv.height=Math.round(h*s)}else{cv.width=w;cv.height=h}
  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,cv.width,cv.height)}
-function render(){persist();document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();stage();rows();side()}
+function render(){persist();document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();stage();quiz();side()}
 function head(){$('#hd').innerHTML=LOGO+`<span class="ap">${t('sub')}</span><button id="pj" data-a="proj">${esc(pname())}</button><button class="t" id="bf" data-a="files">${t('files')}</button><button class="t" id="bs" data-a="set">${t('set')}</button><div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(l=>`<button id="l-${l}" data-a="lang" data-v="${l}" aria-pressed="${l==cfg.lang}">${l.toUpperCase()}</button>`).join('')}</div>`}
 function stage(){const ch=chosen();
  $('#tl').innerHTML=`<b>${sum()} m</b>${st.total?`<span>/ ${st.total} m</span>`:''}`;
  $('#tr').innerHTML=`${mode=='3d'&&ch.length?`<button class="ar" id="pv" data-a="foc" data-v="-1" aria-label="${t('prev')}">‹</button><button class="ar" id="nx" data-a="foc" data-v="1" aria-label="${t('nxt')}">›</button><button id="al" data-a="all3">${t('all')}</button>`:''}${v3?`<button id="m3" data-a="mode" data-v="3d" aria-pressed="${mode=='3d'}">${t('v3')}</button>`:''}<button id="mf" data-a="mode" data-v="f" aria-pressed="${mode=='f'}">${t('vf')}</button>`;
- $('#ind').textContent=ch.length&&mode=='3d'?t('ind'):'';$('#emp').textContent=ch.length?'':t('empty');
+ $('#ind').textContent=ch.length&&mode=='3d'?t('ind'):'';
  $('#v3').hidden=mode!='3d';$('#vf').hidden=mode=='3d';
  if(mode=='3d'&&v3)v3.set(ch.map(i=>({k:st.sel[i]+(st.sel[i]=='HZ1'?cfg.hz:''),m:mod(st.sel[i]),o:optsOf(st.sel[i])})),A);
  else{$('#vf').innerHTML=`<div>${ch.map(i=>`<button data-a="view" data-v="${st.sel[i]}" aria-label="${esc(tr(CAT[i].n))}"><canvas></canvas><i>${codes(st.sel[i])}</i></button>`).join('')}</div>`;document.querySelectorAll('#vf button').forEach(b=>paint(b.firstChild,b.dataset.v,14,b.clientHeight||300))}}
-function rows(){const y=$('#li').scrollTop;$('#li').innerHTML=`<div class="hd g"><span>${t('fam')}</span><span>${t('opt')}</span><span>${t('code')}</span><span>${t('mt')}</span></div>`+CATS.map(c=>{const k=st.sel[c.id],o=open3==c.id;
- return `<button class="rw g" id="r-${c.id}" data-a="row" data-v="${c.id}" aria-expanded="${o}"><b>${tr(c.n)}</b><span class="o ${k?'':'z'}">${k?optName(k):'–'}</span><span class="c">${k?(M[k].n>1?M[k].c[0]+' – '+M[k].c.at(-1):M[k].c[0]):''}</span><span class="n ${k?'':'z'}">${met(k)}</span></button>${o?`<div class="ex g"><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-label="${esc(tr(c.n))}"><div><button class="pk" id="p-0" role="radio" aria-checked="${!k}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong>${met(x[0])} m, ${tr(x[1]).replace(/^(Cuisine|À |Du |Van |Von |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Choix|Cuivre)/,s=>cfg.lang=='fr'?s.toLowerCase():s)}</strong><small>${t('refs',{n:nart(x[0])})}</small></button><button class="dt" id="t-${x[0]}" data-a="view" data-v="${x[0]}">${t('see')}</button></div>`).join('')}</div></div>`:''}`}).join('');
- document.querySelectorAll('#li canvas').forEach(e=>paint(e,e.dataset.k,14,166));$('#li').scrollTop=y}
+const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |Du |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
+function quiz(){const N=CATS.length,q=st.q,c=CATS[q],e=$('#li'),nav=`<div class="ix" role="group" aria-label="${t('fams')}">${CATS.map((x,i)=>`<button id="q-${i}" data-a="q" data-v="${i}" class="${x.id in st.sel?'ok':''}" ${i==q?'aria-current="step"':''} aria-label="${i+1}. ${esc(tr(x.n))}">${i+1}</button>`).join('')}<button id="q-${N}" data-a="q" data-v="${N}" class="fin" ${q==N?'aria-current="step"':''}>${t('recap')}</button></div>`;
+ if(q==N){e.innerHTML=`<div class="qz g">${nav}<h1>${t('recap')}</h1></div><div class="hd g"><span>${t('fam')}</span><span>${t('opt')}</span><span>${t('code')}</span><span>${t('mt')}</span></div>`+CATS.map((c,i)=>{const k=st.sel[c.id];return`<button class="rw g" id="r-${c.id}" data-a="q" data-v="${i}"><b>${tr(c.n)}</b><span class="o ${k?'':'z'}">${k?optName(k):c.id in st.sel?t('none'):t('todo')}</span><span class="c">${k?(M[k].n>1?M[k].c[0]+' – '+M[k].c.at(-1):M[k].c[0]):''}</span><span class="n ${k?'':'z'}">${met(k)}</span></button>`}).join('')+`<div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${N-1}">${t('back')}</button></div>`;return}
+ const k=st.sel[c.id],done=c.id in st.sel;
+ e.innerHTML=`<div class="qz g">${nav}<h1 id="qt">${tr(QS[c.id])}</h1><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-labelledby="qt"><div><button class="pk" id="p-0" role="radio" aria-checked="${k===''}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong><i></i>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i>${met(x[0])} m, ${low(tr(x[1]))}</strong></button><div class="rf"><small>${t('refs',{n:nart(x[0])})}</small><button class="dt" id="t-${x[0]}" data-a="view" data-v="${x[0]}">${t('see')}</button></div></div>`).join('')}</div></div>
+ <div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${q-1}" ${q?'':'disabled'}>${t('back')}</button><button class="bt p" id="fw" data-a="q" data-v="${q+1}" ${done?'':'disabled'}>${t(q==N-1?'recap':'next')}</button></div>`;
+ e.querySelectorAll('canvas').forEach(x=>paint(x,x.dataset.k,14,116))}
 let acts=[];const act=x=>acts.push(x)-1;
 function side(){acts=[];const n=sum(),d=st.total?st.total-n:0,ch=chosen(),a=advise(),tp=tips(),ok=ready();
  $('#sd').innerHTML=`<h2>${t('rec')}</h2><dl><div><dt>${t('len')}</dt><dd>${n} m</dd></div><div><dt>${t('avail')}</dt><dd class="sp"><button id="am" data-a="av" data-v="-1" aria-label="${t('less')}" ${st.total?'':'disabled'}>−</button><output class="${st.total?'':'u'}">${st.total?st.total+' m':t('undef')}</output><button id="ap" data-a="av" data-v="1" aria-label="${t('more')}" ${st.total<MAX?'':'disabled'}>+</button></dd></div>
@@ -1223,15 +1268,15 @@ const swapIn=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]};
 const X={
  lang(b){cfg.lang=b.dataset.v;Rayon.clear();keep(b,render)},proj(){projDlg()},files(){filesDlg()},set(){setDlg()},ord(){ordDlg()},close(){dlg.close()},
  mode(b){mode=b.dataset.v;keep(b,stage)},all3(){v3.touched=false;v3.fit()},foc(b){v3.focus((v3.i??(b.dataset.v>0?-1:0))+ +b.dataset.v)},
- row(b){open3=open3==b.dataset.v?null:b.dataset.v;keep(b,rows);const e=$('#r-'+b.dataset.v);if(open3)e.scrollIntoView({block:'nearest'}),e.nextElementSibling.scrollIntoView({block:'nearest'})},
- pick(b){const o=$('.op').scrollLeft;st.sel[open3]=b.dataset.v;keep(b,render);$('.op').scrollLeft=o},
+ q(b){st.q=+b.dataset.v;const id=b.id;persist();quiz();$('#li').scrollTop=0;$('.ix [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});const n=$('#'+id);(n&&!n.disabled?n:$('.ix [aria-current]'))?.focus({preventScroll:true})},
+ pick(b){const o=$('.op').scrollLeft,y=$('#li').scrollTop;st.sel[CATS[st.q].id]=b.dataset.v;keep(b,render);$('.op').scrollLeft=o;$('#li').scrollTop=y},
  av(b){const d=+b.dataset.v;st.total=!st.total&&d>0?Math.max(1,sum()):Math.min(MAX,Math.max(0,st.total+d));persist();keep(b,()=>{stage();side()})},
  act(b){Object.assign(st.sel,acts[b.dataset.v]);render()},fix(){const s=solve(st.total,st.sel);if(s)st.sel=s;render()},
  view(b){view(b.dataset.v)},vt(b){vt=b.dataset.v;const h=vh;view(vk);if(h)hit(h,'plan')},z(b){vz=Math.min(3.5,Math.max(.35,vz*(b.dataset.v>0?1.3:1/1.3)));draw()},hit(b){hit(+b.dataset.v,'list')},
  mv(b){const ch=chosen(),i=ch.indexOf(b.dataset.v);swapIn(st.order,st.order.indexOf(b.dataset.v),st.order.indexOf(ch[i+ +b.dataset.d]));ordDlg();render()},
  pr(b){const i=cfg.prio.indexOf(b.dataset.v),y=dlg.scrollTop;swapIn(cfg.prio,i,i+ +b.dataset.d);setDlg();dlg.scrollTop=y;render()},prr(){cfg.prio=[...IDS];setDlg();render()},
  save(){const l=store.get('kr2-files',[]).filter(f=>f.k!=st.k);l.unshift(JSON.parse(JSON.stringify(st)));const ok=store.set('kr2-files',l);if(dlg.open)filesDlg();toast(t(ok?'saved':'nosave'))},
- new(){st=fresh();open3='AB';dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get('kr2-files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};dlg.close();render()}},
+ new(){st=fresh();dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get('kr2-files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};dlg.close();render()}},
  del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent=t('del2');return}store.set('kr2-files',store.get('kr2-files',[]).filter(f=>f.k!=b.dataset.v));filesDlg()},
  csv(){saveFile(fname('.csv'),new Blob([csvText()],{type:'text/csv'}))},pdf(b){saveFile(fname(b.dataset.v=='1'?' dossier.pdf':'.pdf'),makePDF(b.dataset.v=='1').output('blob'))},
  mail(){small(t('mail'),`<textarea id="mx" rows="17" aria-label="${t('mail')}"></textarea><button class="bt p" data-a="copy">${t('copy')}</button>`);$('#mx').value=mailText()},

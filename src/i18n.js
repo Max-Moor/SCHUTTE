@@ -16,7 +16,7 @@ const T={
   "prev": "Élément précédent",
   "nxt": "Élément suivant",
   "all": "Vue d’ensemble",
-  "empty": "Aucun élément. Sélectionnez une famille ci-dessous.",
+  "empty": "Le rayon est vide.",
   "ind": "Illustrations et profondeurs indicatives",
   "fams": "Familles",
   "none": "Aucun",
@@ -105,7 +105,11 @@ const T={
   "page": "Page",
   "newa": "nouvel assortiment",
   "unit": "Élément",
-  "ok": "Terminé"
+  "ok": "Terminé",
+  "next": "Suivant",
+  "back": "Précédent",
+  "recap": "Synthèse",
+  "todo": "À compléter"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -123,7 +127,7 @@ const T={
   "prev": "Vorig element",
   "nxt": "Volgend element",
   "all": "Overzicht",
-  "empty": "Nog geen elementen. Kies hieronder een groep.",
+  "empty": "Het schap is leeg.",
   "ind": "Illustraties en dieptes ter indicatie",
   "fams": "Productgroepen",
   "none": "Geen",
@@ -212,7 +216,11 @@ const T={
   "page": "Pagina",
   "newa": "nieuw assortiment",
   "unit": "Element",
-  "ok": "Klaar"
+  "ok": "Klaar",
+  "next": "Volgende",
+  "back": "Vorige",
+  "recap": "Samenvatting",
+  "todo": "Nog in te vullen"
  },
  "de": {
   "sub": "Regalplanung",
@@ -230,7 +238,7 @@ const T={
   "prev": "Vorige Einheit",
   "nxt": "Nächste Einheit",
   "all": "Gesamtansicht",
-  "empty": "Noch keine Einheiten. Wählen Sie unten ein Sortiment.",
+  "empty": "Das Regal ist leer.",
   "ind": "Abbildungen und Tiefen beispielhaft",
   "fams": "Sortimente",
   "none": "Keine",
@@ -319,7 +327,11 @@ const T={
   "page": "Seite",
   "newa": "neues Sortiment",
   "unit": "Einheit",
-  "ok": "Fertig"
+  "ok": "Fertig",
+  "next": "Weiter",
+  "back": "Zurück",
+  "recap": "Übersicht",
+  "todo": "Noch offen"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});
@@ -350,3 +362,17 @@ const CATS=[
  o:[['RS1',L3('Galvanisé','Verzinkt','Verzinkt')],['RS2',L3('Galvanisé + cuivre','Verzinkt + koper','Verzinkt + Kupfer')],['RS3',L3('Galvanisé + multicouche','Verzinkt + meerlagen','Verzinkt + Mehrschichtverbund')],['RS4_RS5',L3('Galvanisé + cuivre + multicouche','Verzinkt + koper + meerlagen','Verzinkt + Kupfer + Mehrschichtverbund')]]}];
 const LAB={'Küchenabläufe':['Évacuation cuisine','Keukenafvoer'],'Ablauftechnik':['Technique d’évacuation','Afvoertechniek'],'Badabläufe':['Évacuation salle de bains','Badkamerafvoer'],'SifonShop mit Produktaufkleber':['SifonShop avec étiquettes produit','SifonShop met productstickers'],'Heizungszubehör':['Accessoires de chauffage','Verwarmingstoebehoren'],'Heizungsinstallation':['Installation de chauffage','Verwarmingsinstallatie'],'Tego Plastiktrenner':['Séparateurs plastique Tego','Tego kunststof scheiders'],'Rohrbefestigungen':['Fixation de tubes','Buisbevestiging'],'Armatureninstallation':['Robinetterie','Kranen'],'Flex - Verlängerungen':['Flexibles','Flexibels'],'Schlauchinstallation':['Tuyaux','Slangen'],'Reparatur & Pflege':['Réparation','Herstelling'],'Dichtungen':['Joints','Dichtingen'],'WC Installation':['WC','WC'],'Schallschutz':['Isolation phonique','Geluidsisolatie'],'Kupfer-Steck':['Emboîtables','Steek'],'Steckfittings':['Emboîtables','Steek'],'Boden schräg einhängen':['Tablette à accrocher inclinée','Legplank schuin hangen'],'Messing chrom':['Laiton chromé','Messing chroom'],'Rotguss':['Bronze','Brons'],'Werkzeug':['Outils','Gereedschap'],'Schraubfittings':['Raccords à visser','Schroeffittingen'],'Pressfittings':['Raccords à sertir','Persfittingen'],'Rohrständer groß':['Grand support de tubes','Grote buizenhouder'],'Gewindestab, M8 x 1000 mm':['Tige filetée M8 × 1000 mm','Draadstang M8 × 1000 mm'],'HDPE-Rohr, Ø 20 mm, Stange 2 m':['Tube PEHD Ø 20 mm, barre 2 m','HDPE-buis Ø 20 mm, stang 2 m'],'HDPE-Rohr, Ø 25 mm, Stange 2 m':['Tube PEHD Ø 25 mm, barre 2 m','HDPE-buis Ø 25 mm, stang 2 m'],'HDPE-Rohr, Ø 32 mm, Stange 2 m':['Tube PEHD Ø 32 mm, barre 2 m','HDPE-buis Ø 32 mm, stang 2 m']};
 const GRP={'Kupfer-Löt':['Cuivre à souder','Koper solderen','Kupfer-Löt'],'Kleindichtungen':['Petits joints','Kleine dichtingen','Kleindichtungen'],'Rohrbefestigung':['Fixation de tubes','Buisbevestiging','Rohrbefestigung'],'HDPE-Kunststoff':['Raccords PEHD','HDPE-fittingen','HDPE-Kunststoff'],'HeizungZubehör':['Accessoires de chauffage','Verwarmingstoebehoren','Heizungszubehör'],'MSVR-Schraub':['Multicouche à visser','Meerlagen schroeven','MSVR-Schraub'],'Badsifons/Ablauf':['Siphons et évacuation de bain','Badkamersifons en afvoer','Badsifons/Ablauf'],'MSVR-Press':['Multicouche à sertir','Meerlagen persen','MSVR-Press'],'Küchensifons/Ab':['Siphons et évacuation de cuisine','Keukensifons en afvoer','Küchensifons/Ablauf'],'Schlauchklemmen':['Colliers de serrage','Slangklemmen','Schlauchklemmen'],'Ventile/Ventilo':['Vannes','Kranen','Ventile'],'Verzinkte-Rohrdo':['Mamelons et tubes galvanisés','Verzinkte pijpnippels','Verzinkte Rohrdoppelnippel'],'Kupfer-Press':['Cuivre à sertir','Koper persen','Kupfer-Press'],'WC-Zubehör':['Accessoires de WC','Wc-toebehoren','WC-Zubehör'],'Flexible Verlängerung':['Flexibles','Flexibele verlengingen','Flexible Verlängerung'],'Mischdüsen':['Mousseurs','Straalbrekers','Mischdüsen'],'4020 VerzinkteFittin':['Raccords galvanisés','Verzinkte fittingen','Verzinkte Fittings'],'Inst-Zubehör':['Accessoires d’installation','Installatietoebehoren','Installationszubehör'],'Kupfer-Dicht/Zub':['Étanchéité et accessoires','Dichting en toebehoren','Dichtung/Zubehör'],'GA-/Eckventile':['Vannes d’équerre et d’appareil','Hoek- en toestelkranen','Geräte-/Eckventile'],'Auslaufventile':['Robinets de puisage','Tapkranen','Auslaufventile'],'Gew-FitMesChrom':['Raccords laiton chromé','Fittingen messing chroom','Gewindefittings Messing Chrom'],'Gew-FitMesBlank':['Raccords laiton brut','Fittingen messing blank','Gewindefittings Messing blank'],'Durchgangskglha':['Vannes à bille','Kogelkranen','Durchgangskugelhähne'],'Ablaufverbinder':['Raccords d’évacuation','Afvoerverbinders','Ablaufverbinder'],'Gew-FitRotguß':['Raccords en bronze','Bronzen fittingen','Gewindefittings Rotguss'],'HDPE-Rohre':['Tubes PEHD','HDPE-buizen','HDPE-Rohre'],'MessingSchraub':['Raccords laiton pour tuyaux','Messing slangkoppelingen','Messing-Schraub'],'Griffe/Oberteil':['Têtes et poignées de robinet','Kraanbovendelen en grepen','Griffe/Oberteile'],'Kupfer-Steck':['Cuivre emboîtable','Koper steek','Kupfer-Steck'],'Reparatur-/Pflege':['Réparation et entretien','Herstelling en onderhoud','Reparatur/Pflege'],'Quetschverschraubung':['Raccords à compression','Knelkoppelingen','Quetschverschraubung'],'Abwasser-/Zulauf':['Tuyaux d’arrivée et de vidange','Toevoer- en afvoerslangen','Abwasser-/Zulaufschläuche'],'MSVR-Werkzeuge':['Outils multicouche','Gereedschap meerlagen','MSVR-Werkzeuge'],'MSVR-Stangen/Rol':['Tubes multicouches','Meerlagenbuizen','MSVR-Stangen/Rollen'],'WCAnschlussstut':['Raccordement de WC','Wc-aansluiting','WC-Anschlussstutzen'],'Rohrreinigung':['Débouchage','Ontstopping','Rohrreinigung'],'Schallschutz':['Isolation phonique','Geluidsisolatie','Schallschutz'],'S-/HU-Ausläufe':['Becs de robinet','Kraanuitlopen','S-/HU-Ausläufe'],'Kupfer-Stangen':['Tubes cuivre','Koperbuizen','Kupfer-Stangen'],'HDPE-Messing':['Raccords laiton pour PEHD','Messing voor HDPE','HDPE-Messing'],'Kupfer-Werkzeuge':['Outils cuivre','Gereedschap koper','Kupfer-Werkzeuge'],'Badausst Zubehör':['Accessoires de bain','Badkamertoebehoren','Badausstattung'],'WC-Druckspüler':['Robinets de chasse','Wc-drukspoelers','WC-Druckspüler'],'Geschirrbrausen':['Douchettes de cuisine','Vaatdouches','Geschirrbrausen'],'WC-Spülkästen':['Réservoirs de WC','Wc-spoelbakken','WC-Spülkästen'],'S-Anschlüsse':['Raccords excentriques','S-koppelingen','S-Anschlüsse'],'Badausst Papierhalter':['Porte-papier','Papierhouders','Papierhalter']};
+
+const QS={
+AB:L3('Quel rayon d’évacuation ?','Welk schap voor afvoer?','Welches Regal für Abläufe?'),
+IN:L3('Quel rayon d’installation ?','Welk schap voor installatie?','Welches Regal für Installation?'),
+MS:L3('Un rayon de raccords en laiton et bronze ?','Een schap met fittingen in messing en brons?','Ein Regal für Fittings aus Messing und Rotguss?'),
+HZ:L3('Un rayon de chauffage, avec ou sans fixation ?','Een verwarmingsschap, met of zonder bevestiging?','Ein Heizungsregal, mit oder ohne Rohrbefestigung?'),
+MSV:L3('Raccords multicouches : à visser, à sertir ou les deux ?','Meerlagenfittingen: schroeven, persen of beide?','Mehrschichtverbund-Fittings: Schrauben, Pressen oder beides?'),
+KU:L3('Quel rayon de cuivre à souder ?','Welk schap voor koper solderen?','Welches Regal für Kupfer Löten?'),
+KP:L3('Un rayon de cuivre à sertir ?','Een schap voor koper persen?','Ein Regal für Kupfer Pressen?'),
+VZ:L3('Quel rayon de raccords galvanisés ?','Welk schap voor verzinkte fittingen?','Welches Regal für verzinkte Fittings?'),
+KW:L3('Quel rayon PEHD pour l’eau froide ?','Welk HDPE-schap voor koud water?','Welches HDPE-Regal für Kaltwasser?'),
+WC:L3('Un rayon de réservoirs et raccordements WC ?','Een schap met wc-spoelbakken en aansluitingen?','Ein Regal für WC-Spülkästen und Anschlüsse?'),
+RB:L3('Un rayon complet de fixation de tubes ?','Een volledig schap voor buisbevestiging?','Ein komplettes Regal für Rohrbefestigung?'),
+RS:L3('Quels tubes et barres ?','Welke buizen en stangen?','Welche Rohre und Stangen?')};

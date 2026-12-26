@@ -1,4 +1,4 @@
-const C='rayons-58d2b0dbfe',F=['./','index.html','manifest.webmanifest','icone-192.png','icone-512.png'];
+const C='rayons-3fb2b5cb98',F=['./','index.html','manifest.webmanifest','icone-192.png','icone-512.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('rayons-')&&x!=C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;

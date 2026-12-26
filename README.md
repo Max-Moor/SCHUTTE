@@ -2,7 +2,7 @@
 
 Outil de composition de rayons sanitaires pour tablette, en français, néerlandais et allemand.
 
-- La composition part de 0 m et s'allonge à chaque famille ajoutée.
+- Questionnaire à choix multiples, une question par famille. La composition part de 0 m et s'allonge à chaque réponse.
 - L'aperçu du rayonnage se met à jour en perspective ou de face, avec les articles à leur place.
 - Si une longueur disponible est indiquée, l'outil propose les ajustements pour l'atteindre au mètre près.
 - Documents : synthèse PDF, dossier complet avec plans de pose, liste CSV, texte d'accompagnement.

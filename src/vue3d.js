@@ -32,7 +32,10 @@ floor(){this.deco.clear();const L=Math.max(this.len,1),S=64,c=document.createEle
  q.strokeStyle=q.fillStyle='#4a4f52';q.lineWidth=u/70;q.beginPath();q.moveTo(u,170);q.lineTo(u*(L+1),170);for(let i=0;i<=L;i++){q.moveTo(u*(i+1),158);q.lineTo(u*(i+1),182)}q.stroke();q.font=`500 ${u*.17}px "Fira Sans",Arial`;q.textAlign='center';for(let i=0;i<=L;i++)q.fillText(i+' m',u*(i+1),182+u*.17);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const D=256/u,me=new THREE.Mesh(new THREE.PlaneGeometry(L+2,D),new THREE.MeshBasicMaterial({map:t}));me.rotation.x=-Math.PI/2;me.position.set(L/2,.001,D/2-.02);this.deco.add(me);
  if(!this.len){const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,2.1,.4)),new THREE.LineBasicMaterial({color:0x5c6062}));e.position.set(.5,1.05,.2);this.deco.add(e)}}
-fit(now){const L=Math.max(this.len,1),a=this.cam.aspect,t=Math.tan(14*Math.PI/180),yaw=L>9?-.34:-.42,w=L*Math.cos(yaw)+.5;this.go({x:L/2,y:L>5?1.16:1.24,yaw,pit:.09,d:Math.max(1.5/t,w/2/(t*a)*(1+Math.min(.16,L*.01))+L*.1)},now)}
+fit(now){const L=Math.max(this.len,1),t=Math.tan(14*Math.PI/180),h=t*this.cam.aspect,yaw=L>9?-.34:-.42,c=Math.cos(yaw),n=Math.sin(-yaw),d=Math.max(1.5/t+L/2*n*.75,(L/2*c+.25)/h+L/2*n+.5);
+ // recentre : l'extrémité proche paraît plus large que l'extrémité éloignée
+ let lo=0,hi=L;for(let i=0;i<24;i++){const x=(lo+hi)/2,g=x*c/(d-x*n),r=(L-x)*c/(d+(L-x)*n);g>r?hi=x:lo=x}const x=(lo+hi)/2,k=Math.max(1.5/t+x*n*.75,(x*c+.25)/h+x*n+.4);
+ this.go({x,y:L>5?1.16:1.24,yaw,pit:.09,d:k},now)}
 face(){const L=Math.max(this.len,1),t=Math.tan(14*Math.PI/180);this.touched=true;this.go({x:L/2,y:1.1,yaw:0,pit:.02,d:Math.max(1.36/t,(L+.3)/2/(t*this.cam.aspect))+.4})}
 focus(j){const l=[...this.map.values()].sort((a,b)=>a.userData.x-b.userData.x);if(!l.length)return;this.i=(j+l.length)%l.length;const m=l[this.i].userData,t=Math.tan(14*Math.PI/180);this.touched=true;this.go({x:m.x+m.n/2,y:1.27,yaw:-.2,pit:.05,d:Math.max(1.42/t,(m.n+.3)/2/(t*this.cam.aspect))+.4})}
 go(g,now){this.g={...this.g,...g};if(now||matchMedia('(prefers-reduced-motion:reduce)').matches)this.v={...this.g};this.draw()}
