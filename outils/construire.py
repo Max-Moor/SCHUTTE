@@ -8,9 +8,9 @@ fonts=''.join('@font-face{font-family:"Fira Sans";font-weight:%s;font-display:sw
 logo=re.sub(r'\s+',' ',r('src/logo.svg')).replace('<svg ','<svg role="img" aria-label="Kirchhoff" ')
 S=lambda s:'<script>'+s+'</script>\n'
 corps='<style>\n'+fonts+r('src/style.css')+"""</style>
-<div id="app"><header class="g" id="hd"></header>
-<section class="st"><div id="v3"></div><div id="vf" hidden></div><div id="hm"></div><div id="co"></div><div id="pq"></div><div id="so"></div><div id="zb"></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="ind" id="ind"></p></section><nav class="spn" id="sp"></nav>
-<div class="wk"><main class="li" id="li"></main><aside class="sd" id="sd"></aside></div></div>
+<div id="app"><header id="hd"></header>
+<section class="st"><div id="v3"></div><div id="vf" hidden></div><div id="hm"></div><div id="pq"></div><div id="so"></div><div id="zb"></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="ind" id="ind"></p></section><nav class="spn" id="sp"></nav>
+<main id="pa"></main><footer class="ft" id="ft"></footer></div>
 <dialog></dialog><div id="toast" role="status" hidden></div>
 """+S(r('vendor/jspdf.umd.min.js'))+S(r('vendor/three.min.js'))+S('const PHOTOS='+(r('src/photos.json') if os.path.exists(p+'/src/photos.json') else '{"p":[],"a":{}}')+';')+S('const DATA='+J+',LOGO='+json.dumps(logo)+';')+S('\n'.join(r('src/'+f) for f in('i18n.js','photos.js','produits.js','rayon.js','vue3d.js')))+S(r('src/app.js'))
 titre='<title>Kirchhoff | Planification de rayon</title>\n'

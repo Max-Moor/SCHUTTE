@@ -3,7 +3,7 @@ const A=DATA.a,M=DATA.m,$=s=>document.querySelector(s),MAX=23;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const IDS=CATS.map(c=>c.id),CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
-const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS],q:0});
+const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS],man:{},f:'',s:1});
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const nl=(navigator.language||'fr').slice(0,2);
 // Liens : #c=… questionnaire envoyé à un client, #r=… sélection renvoyée
@@ -17,12 +17,13 @@ const packSel=(sel,order)=>[CATS.map(c=>c.id in sel?(sel[c.id]?c.o.findIndex(o=>
 function unpack(o){const sel={};[...txt(o.s,12)].forEach((v,i)=>{if(v=='x'||!CATS[i])return;const k=CATS[i].o[+v-1];sel[CATS[i].id]=k?k[0]:''});return{sel,order:permut(o.o)}}
 const permut=v=>{const a=[...txt(v,12)].map(x=>IDS[parseInt(x,36)]).filter(Boolean);return a.length==IDS.length&&new Set(a).size==IDS.length?a:[...IDS]};
 let cfg={lang:T[nl]?nl:'fr',prio:[...IDS],hz:'n',...store.get(K+'cfg',{})};
+const sum0=s=>IDS.some(i=>s&&s[i]);
 let st={...fresh(),...store.get(K+'now',{})};
-if(!(st.q>=0&&st.q<=CATS.length+1))st.q=0;
+if(![1,2,3,4].includes(st.s)||!store.get(K+'now',{}).s)st.s=sum0(st.sel)?3:1;st.man=st.man||{};
 if(INV){if(st.inv!=location.hash){st={...fresh(),client:txt(INV.n),city:txt(INV.y),total:Math.min(MAX,Math.max(0,INV.t|0)),inv:location.hash};if(T[INV.l])cfg.lang=INV.l}cfg.prio=permut(INV.p);cfg.hz=INV.h=='o'?'o':'n'}
 function receive(o){ // sélection reçue : devient le projet courant, le précédent est conservé
  if(Object.values(st.sel).some(Boolean)){const l=store.get(K+'files',[]).filter(f=>f.k!=st.k);l.unshift(st);store.set(K+'files',l)}
- st={...fresh(),client:txt(o.n),city:txt(o.y),contact:txt(o.k),date:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:today(),total:Math.min(MAX,Math.max(0,o.t|0)),...unpack(o),len:1,q:CATS.length+1};cfg.hz=o.h=='o'?'o':'n';history.replaceState(null,'',location.pathname+location.search)}
+ st={...fresh(),client:txt(o.n),city:txt(o.y),contact:txt(o.k),date:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:today(),total:Math.min(MAX,Math.max(0,o.t|0)),...unpack(o),len:1,s:3};cfg.hz=o.h=='o'?'o':'n';history.replaceState(null,'',location.pathname+location.search)}
 let got=false;if(link0?.t=='r'){receive(link0.o);got=true}
 const t=(k,v={})=>(T[cfg.lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const tr=o=>o[cfg.lang],li=['fr','nl','de'];
@@ -34,7 +35,7 @@ const sum=(s=st.sel)=>IDS.reduce((a,i)=>a+met(s[i]),0);
 const optName=k=>{for(const c of CATS)for(const o of c.o)if(o[0]==k)return tr(o[1])};
 const codes=k=>M[k].c.join(' + ');
 const nart=k=>new Set(mod(k).p.filter(Boolean)).size;
-const persist=()=>{store.set(K+'now',st);store.set(K+'cfg',cfg)};
+const persist=()=>{store.set(K+'now',st);store.set(K+'cfg',cfg);if(!INV&&sum())store.set(K+'files',[JSON.parse(JSON.stringify(st)),...store.get(K+'files',[]).filter(f=>f.k!=st.k)].slice(0,100))}; // enregistrement automatique
 /* ---------- moteur ---------- */
 const rank=id=>cfg.prio.indexOf(id);
 function fitRS(sel){ // accorde les tubes aux raccords choisis
@@ -76,7 +77,7 @@ function tips(){const s=st.sel,r=[],cu=s.KU||s.KP,ms=s.MSV,alt=k=>({txt:'',ch:{R
  if(s.KU=='KU3'&&s.RB)r.push({txt:t('t4'),ch:{KU:'KU1'},b:t('use',{o:optName('KU1')})});
  if(s.RS){const hasCu=/RS2|RS4/.test(s.RS),hasMs=/RS3|RS4/.test(s.RS),mi=[cu&&!hasCu&&t('tcu'),ms&&!hasMs&&t('tms')].filter(Boolean);
   if(mi.length)r.push({...alt(cu&&ms?'RS4_RS5':cu?'RS2':'RS3'),txt:t('t2',{x:mi.join(' + ')})})}
- else if((cu||ms)&&'RS'in s)r.push({txt:t('t3',{x:[cu&&tr(CAT[s.KU?'KU':'KP'].n),ms&&tr(CAT.MSV.n)].filter(Boolean).join(', ')})});
+ else if((cu||ms)&&left())r.push({txt:t('t3',{x:[cu&&tr(CAT[s.KU?'KU':'KP'].n),ms&&tr(CAT.MSV.n)].filter(Boolean).join(', ')}),ch:{RS:cu?'RS2':'RS3'},b:t('addrs')});
  return r}
 /* ---------- dessin à l'échelle : 1 unité = 2,5 cm ---------- */
 const tint=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f+255*(1-f)).toString(16).padStart(2,'0')).join('');
@@ -103,66 +104,103 @@ function svg(k,col,det,hit){const m=mod(k),W=40*m.n;let h='';
   else{const fs=p[3]?Math.min(1.5,p[3]*1.75/p[4].length):.85;h+=`<text x="${p[1]}" y="${p[2]+fs*.36}" font-size="${fs.toFixed(2)}" font-weight="700" ${p[3]?'text-anchor="middle"':''} fill="${p[5]}">${esc(p[4])}</text>`}}
  return `<svg viewBox="0 -1.4 ${W} ${m.h+5.6}" ${det?'':'aria-hidden="true"'} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif">${h}</svg>`}
 function wrap(s,mx,n){const o=[];let l='';for(let w of s.split(' ')){while(w.length>mx){if(l){o.push(l);l=''}o.push(w.slice(0,mx-1)+'-');w=w.slice(mx-1)}if((l+' '+w).trim().length>mx){o.push(l);l=w}else l=(l+' '+w).trim()}if(l)o.push(l);if(o.length>n){o.length=Math.max(n,0);if(n)o[n-1]=o[n-1].slice(0,mx-1)+'…'}return o}
+/* ---------- composition automatique ---------- */
+const picked=()=>IDS.filter(i=>st.sel[i]);
+// Répartit la longueur entre les familles cochées ; « lock » = assortiments choisis à la main, laissés tels quels si possible.
+function compose(total,ids,lock={}){
+ const L=CATS.filter(c=>ids.includes(c.id)).map(c=>({c,w:IDS.length+1-rank(c.id),o:lock[c.id]?[lock[c.id]]:c.o.map(o=>o[0])})),min=L.reduce((a,x)=>a+Math.min(...x.o.map(met)),0);
+ let best=null;
+ if(total&&min<=total){let B=new Map([[0,{v:0,s:{}}]]);
+  for(const x of L){const N=new Map();for(const[m0,b]of B)for(const k of x.o){const s=m0+met(k);if(s>total)continue;let v=b.v+x.w*Math.sqrt(met(k));if(ids.includes('RB')&&(k=='HZ2'||k=='KU3'))v-=40;const e=N.get(s);if(!e||v>e.v+1e-9)N.set(s,{v,s:{...b.s,[x.c.id]:k}})}B=N}
+  best=B.get(Math.max(...B.keys())).s}
+ else if(total&&Object.keys(lock).length)return compose(total,ids);
+ else best=Object.fromEntries(L.map(x=>[x.c.id,x.o.reduce((a,k)=>met(k)<met(a)?k:a)]));
+ return lock.RS?best:fitRS(best)}
+const locks=()=>Object.fromEntries(Object.keys(st.man||{}).filter(i=>st.sel[i]).map(i=>[i,st.sel[i]]));
+const setSel=(ids,lock=locks())=>{const r=compose(st.total,ids,lock);st.sel=Object.fromEntries(IDS.map(i=>[i,r[i]||'']));for(const i in st.man||{})if(lock[i]!=st.sel[i])delete st.man[i]};
+const over=()=>st.total?Math.max(0,sum()-st.total):0,left=()=>st.total?Math.max(0,st.total-sum()):0;
+// annulation
+let hist=[];const snap=()=>{hist.push(JSON.stringify({total:st.total,len:st.len,sel:st.sel,order:st.order,man:st.man,f:st.f,s:st.s}));if(hist.length>40)hist.shift()};
 /* ---------- interface ---------- */
-const LINE='#3b4043',dlg=$('dialog');let mode='3d',v3=null,vk,vz=1,vh=null,vt='real';
+const LINE='#3b4043',dlg=$('dialog');let mode='3d',v3=null,vk,vz=1,vh=null,vt='real',foc=null,so=null;
 const colOf=()=>LINE,catOf=k=>CATS.find(c=>c.o.some(o=>o[0]==k)),chosen=()=>st.order.filter(i=>met(st.sel[i]));
 const optsOf=k=>({title:tr(catOf(k).n),lab,v:cfg.lang+(k=='HZ1'?cfg.hz:'')});
 const frontOf=(k,p)=>Rayon.front(k,mod(k),A,p,optsOf(k));
-const pname=()=>[st.client,st.city].filter(Boolean).join(', ')||t('newp');
-const ready=()=>sum()>0&&(!st.total||sum()==st.total);
+const pname=()=>[st.client,st.city].filter(Boolean).join(', ');
+const ready=()=>sum()>0&&!over();
 async function paint(cv,k,p,hc){await Photos.of(mod(k));if(cv.isConnected)paint0(cv,k,p,hc)}
 function paint0(cv,k,p,hc){const f=frontOf(k,p);let src=f.cv,w=f.cv.width,h=f.H*f.p;if(hc){hc*=Math.min(2,devicePixelRatio||1);while(h/2>hc){const n=document.createElement('canvas');n.width=Math.ceil(w/2);n.height=Math.ceil(h/2);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,n.width,n.height);src=n;w=n.width;h=n.height}const s=hc/h;cv.width=Math.round(w*s);cv.height=Math.round(h*s)}else{cv.width=w;cv.height=h}
  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,cv.width,cv.height)}
-const PRES='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
-let home=!sum()&&!Object.keys(st.sel).length,demo;
-function render(){persist();$('#app').classList.toggle('home',home);document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();if(home)return homeView();$('#hm').innerHTML='';stage();strip();quiz();side()}
-function head(){$('#hd').innerHTML=`<button class="lo" id="lo" data-a="home" aria-label="${t('home')}">${LOGO}</button>`+`<span class="ap">${t('sub')}</span><button id="pj" data-a="proj">${esc(pname())}</button>${INV?'':`<button class="t" id="bf" data-a="files">${t('files')}</button><button class="t" id="bs" data-a="set">${t('set')}</button>`}<div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(l=>`<button id="l-${l}" data-a="lang" data-v="${l}" aria-pressed="${l==cfg.lang}">${l.toUpperCase()}</button>`).join('')}</div>`}
+const ic=(d,s=20)=>`<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
+const IC={pres:'M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5',zoom:'M8.5 2.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M13 13l5 5M8.5 6v5M6 8.5h5',find:'M8.5 2.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M13 13l5 5',undo:'M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H7',menu:'M2 5h16M2 10h16M2 15h16',back:'M12 4l-6 6 6 6',next:'M8 4l6 6-6 6',ok:'M4 10.5l4 4 8-9'};
+let home=true,demo;
+const app=$('#app');
+function render(){persist();if(!sum()&&st.s>2)st.s=st.len?2:1;app.classList.toggle('home',home);app.dataset.s=st.s;document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();if(home)return homeView();$('#hm').innerHTML='';stage();strip();panel();foot()}
+const langs=(p,l)=>`<div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(x=>`<button id="${p}-${x}" data-a="lang" data-v="${x}" aria-pressed="${x==cfg.lang}">${l?{fr:'Français',nl:'Nederlands',de:'Deutsch'}[x]:x.toUpperCase()}</button>`).join('')}</div>`;
+const can=s=>s==1||(s==2?!!(st.len||st.total):sum()>0);
+function head(){$('#hd').innerHTML=`<button class="lo" id="lo" data-a="home" aria-label="${t('home')}">${LOGO}</button><nav class="ix" aria-label="${t('steps')}">${[1,2,3,4].map(s=>`<button id="s-${s}" data-a="go" data-v="${s}" ${s==st.s?'aria-current="step"':''} class="${s<st.s&&can(s)?'ok':''}" ${can(s)?'':'disabled'}><i>${s<st.s&&can(s)?ic(IC.ok,14):s}</i><span>${t('st'+s)}</span></button>`).join('')}</nav>${langs('l')}${INV?'':`<button class="mn" id="bm" data-a="menu">${ic(IC.menu)}<span>${t('menu')}</span></button>`}`}
 const items=ch=>ch.map(k=>({k:k+(k=='HZ1'?cfg.hz:''),m:mod(k),o:optsOf(k)}));
-function homeView(){mode=v3?'3d':'f';$('#v3').hidden=!v3;$('#vf').hidden=true;for(const x of['#tl','#tr','#ind','#co','#sp','#zb'])$(x).innerHTML='';const has=sum()>0;
- $('#hm').innerHTML=`<div class="sh"><div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(l=>`<button id="h-${l}" data-a="lang" data-v="${l}" aria-pressed="${l==cfg.lang}">${{fr:'Français',nl:'Nederlands',de:'Deutsch'}[l]}</button>`).join('')}</div>${LOGO}<h1>${t('htitle')}</h1>${['client','city'].map(k=>`<label for="i-${k}">${t(k)}<input id="i-${k}" data-k="${k}" value="${esc(st[k])}" autocomplete="off"></label>`).join('')}<button class="bt go" id="go" data-a="go">${t(has?'resume':'start')}</button>${INV?'':`<button class="lk" id="hf" data-a="files">${t('files')}</button>`}</div>`;
+function homeView(){mode=v3?'3d':'f';$('#v3').hidden=!v3;$('#vf').hidden=true;for(const x of['#tl','#tr','#ind','#sp','#zb','#pa','#ft'])$(x).innerHTML='';const has=sum()>0;
+ $('#hm').innerHTML=`<div class="sh">${langs('h',1)}${LOGO}<h1>${t('htitle')}</h1><p>${t('hsub')}</p>${has?`<button class="bt go" id="go" data-a="resume">${t('resume')}<small>${esc([pname(),sum()+' m'].filter(Boolean).join(', '))}</small></button>${INV?'':`<button class="bt" id="gn" data-a="new">${t('newr')}</button>`}`:`<button class="bt go" id="go" data-a="resume">${t('start')}</button>`}${INV?'':`<div class="hl2"><button class="lk" id="hf" data-a="menu">${t('files')}</button><button class="lk" id="hi" data-a="inv">${t('invite')}</button></div>`}</div>`;
  if(v3){const w=innerWidth,wide=w>800&&w>innerHeight;v3.setPad(wide?Math.max(380,Math.min(460,w*.42)):0);v3.size();v3.room=0;demo=demo||['IN1_IN2','MS1','HZ1','MSV1','KU1','VZ1'];v3.set(items(has?chosen().map(i=>st.sel[i]):demo),A);v3.touched=false;v3.fit(true);if(wide){v3.g.yaw=-.58;v3.g.d*=.8;v3.g.y=1.12}v3.v={...v3.g};v3.base={...v3.g};v3.drift=true;v3.draw()}}
-function stage(){const ch=chosen();if(v3){v3.drift=false;v3.setPad(0,-46);v3.room=st.total}
- $('#tl').innerHTML=`<b>${sum()}<small>m</small></b>${st.total?`<span>/ ${st.total} m</span>`:''}`;
- $('#tr').innerHTML=`${mode=='3d'&&ch.length?`<button class="ar" id="pv" data-a="foc" data-v="-1" aria-label="${t('prev')}">‹</button><button class="ar" id="nx" data-a="foc" data-v="1" aria-label="${t('nxt')}">›</button><button id="al" data-a="all3">${t('all')}</button>`:''}${v3?`<button id="m3" data-a="mode" data-v="3d" aria-pressed="${mode=='3d'}">${t('v3')}</button>`:''}<button id="mf" data-a="mode" data-v="f" aria-pressed="${mode=='f'}">${t('vf')}</button>${v3&&ch.length?`<button id="pr" class="pr" data-a="pres">${PRES}${t('pres')}</button>`:''}`;
- $('#ind').textContent=ch.length&&mode=='3d'?t(Photos.any?'ind':'ind0'):'';$('#co').innerHTML='';
- $('#v3').hidden=mode!='3d';$('#vf').hidden=mode=='3d';zoomBtn();
+function stage(){const ch=chosen();if(v3){v3.drift=false;v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.room=st.total}
+ $('#tl').innerHTML=st.s==1?'':`<b>${sum()}<small>m</small></b>${st.total?`<span>/ ${st.total} m</span>`:''}`;
+ $('#v3').hidden=mode!='3d';$('#vf').hidden=mode=='3d';tools();
  if(mode=='3d'&&v3)v3.set(items(ch.map(i=>st.sel[i])),A);
- else if(1){$('#vf').innerHTML=`<div>${ch.map(i=>`<button data-a="view" data-v="${st.sel[i]}" aria-label="${esc(tr(CAT[i].n))}"><canvas></canvas><i>${codes(st.sel[i])}</i></button>`).join('')}</div>`;document.querySelectorAll('#vf button').forEach(b=>paint(b.firstChild,b.dataset.v,14,b.clientHeight||300))}}
+ else{$('#vf').innerHTML=`<div>${ch.map(i=>`<button data-a="view" data-v="${st.sel[i]}" aria-label="${esc(tr(CAT[i].n))}"><canvas></canvas><i>${codes(st.sel[i])}</i></button>`).join('')}</div>`;document.querySelectorAll('#vf button').forEach(b=>paint(b.firstChild,b.dataset.v,14,b.clientHeight||300))}}
+// boutons posés sur la vue 3D
+function tools(){const z=$('#zb'),n=sum();if(home||so){z.innerHTML='';return}
+ const k=st.sel[st.f]||st.sel[chosen()[0]];
+ const small7=innerWidth<=700,ur=`${hist.length&&(st.s>1||n)?`<button id="un" data-a="undo">${ic(IC.undo,18)}<span>${t('undo')}</span></button>`:''}${n&&st.s>1?`<button id="zr" data-a="raz">${t('raz')}</button>`:''}`;$('#tr').innerHTML=`${small7?'':ur}${foc?`<button id="al" data-a="all3">${t('all')}</button>`:''}${st.s>1?`<button id="fi" data-a="find">${ic(IC.find,18)}<span>${t('find')}</span></button>`:''}${v3&&n?`<button id="pr" class="pr" data-a="pres">${ic(IC.pres,18)}<span>${t('pres')}</span></button>`:''}`;
+ $('#ind').textContent=!n||mode!='3d'?'':t(Photos.any?'ind':'ind0');
+ z.innerHTML=`${v3&&n&&st.s>1?`<button class="zo" id="zo" data-a="solo" data-v="${k}">${ic(IC.zoom,19)}${t('soloof',{c:tr(catOf(k).n)})}</button>`:''}${small7?ur:''}`}
 // linéaire à l'échelle : un segment par famille
-function strip(){const ch=chosen(),n=Math.max(sum(),st.total,1),q=so?catOf(so.k).id:CATS[st.q-1]?.id;$('#sp').innerHTML=ch.length||st.total?ch.map(i=>`<button data-a="seg" data-v="${i}" style="flex:${met(st.sel[i])} 1 0" ${i==q?'aria-current="true"':''} title="${esc(tr(CAT[i].n))}, ${met(st.sel[i])} m"><span>${tr(CAT[i].n)}</span><b>${met(st.sel[i])} m</b></button>`).join('')+(n>sum()?`<i style="flex:${n-sum()} 1 0">${t('left',{n:n-sum()})}</i>`:''):''}
-// fiche de l'article touché dans la vue 3D
-function touch3(h){const e=$('#co');if(home)return;if(v3.solo){if(h?.i)item(h.i[0]);return}if(!h||!h.i){v3.hi(null);e.innerHTML='';return}v3.hi(h);const k=h.k.startsWith('HZ1')?'HZ1':h.k,nr=h.me.userData.m.p[h.i[0]-1],a=A[nr];foc=k;zoomBtn();
- e.innerHTML=`<div class="cc"><canvas width="208" height="208"></canvas><div><strong>${esc(a.d)}</strong><small>${esc(nr)}</small><button class="bt p" data-a="solo" data-v="${k}" data-i="${h.i[0]}">${t('closer')}</button></div><button class="x" data-a="noco" aria-label="${t('close')}">×</button></div>`;Produits.icon(e.querySelector('canvas').getContext('2d'),a.d,a.g,8,8,192,192,nr)}
+function strip(){const ch=st.s==1&&!so?[]:chosen(),n=Math.max(sum(),st.total,1),q=so?catOf(so.k).id:st.s==3?st.f:'';$('#sp').innerHTML=ch.length||(st.total&&st.s>1)?ch.map(i=>`<button data-a="seg" id="g-${i}" data-v="${i}" style="flex:${met(st.sel[i])} 1 0" ${i==q?'aria-current="true"':''} aria-label="${esc(tr(CAT[i].n))}, ${met(st.sel[i])} m"><span>${tr(CAT[i].n)}</span><b>${met(st.sel[i])} m</b></button>`).join('')+(n>sum()?`<i style="flex:${n-sum()} 1 0"><span>${t('free',{n:n-sum()})}</span></i>`:''):''}
+function touch3(h){if(home||app.classList.contains('pres'))return;if(v3.solo){if(h?.i)item(h.i[0]);return}if(!h)return;const k=h.k.replace(/^HZ1[no]$/,'HZ1');st.f=catOf(k).id;if(st.s==3){panel()}solo(k)}
 // --- un rayon seul
-let foc=null,so=null,razp=null;
-function zoomBtn(){const e=$('#zb');if(!e)return;const ch=chosen();if(ch.length)razp=null;const rz=razp?`<button class="rz" id="zu" data-a="unraz">${t('unraz')}</button>`:ch.length?`<button class="rz" id="zr" data-a="raz">${t('raz')}</button>`:'';if(home||so){e.innerHTML='';return}if(!v3||mode!='3d'||!ch.length){e.innerHTML=rz;return}const k=foc&&ch.some(i=>st.sel[i]==foc)?foc:st.sel[CATS[st.q-1]?.id]||st.sel[ch[0]];e.innerHTML=`<button data-a="solo" data-v="${k}"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M8.5 2.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M13 13l5 5M8.5 6v5M6 8.5h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>${t('soloof',{c:tr(catOf(k).n)})}</button>${rz}`}
-async function solo(k,nb){scrollTo(0,0);$('#app').classList.remove('prod');so={k,i:0,u:-1};$('#co').innerHTML='';$('#zb').innerHTML='';$('#app').classList.add('solo');v3.size();strip();soloUI();await v3.openSolo(k,mod(k),A,optsOf(k));if(so?.k!=k)return;v3.setPad(0,-40);v3.fitSolo(-1);if(nb)setTimeout(()=>so?.k==k&&item(nb),350)}
-function soloUI(){const{k,i,u}=so,m=mod(k),nr=i&&m.p[i-1],a=nr&&A[nr],z=i&&m.i.find(q=>q[0]==i),n=z?m.i.filter(q=>q[0]==i).length:0;
- $('#so').innerHTML=`<div class="sb"><button class="bk" data-a="unsolo" id="sx"><span aria-hidden="true">‹</span>${t('backw')}</button><h2>${tr(catOf(k).n)}<small>${met(k)} m, ${optName(k)}</small></h2>${M[k].n>1?`<div class="sg2" role="group"><button data-a="sm" data-v="-1" aria-pressed="${u<0&&!i}">${t('whole')}</button>${M[k].c.map((c,j)=>`<button data-a="sm" data-v="${j}" aria-pressed="${u==j&&!i}">${c}</button>`).join('')}</div>`:i?`<div class="sg2"><button data-a="sm" data-v="-1">${t('whole')}</button></div>`:''}<button class="pl" data-a="splan">${t('plist')}</button></div>
- ${a?`<aside class="pc"><button class="x" data-a="sm" data-v="${u}" aria-label="${t('close')}">×</button><canvas width="640" height="520"></canvas>${Photos.has(nr)?'':`<p class="il">${t('illu')}</p>`}<h3>${esc(a.d)}</h3><dl><div><dt>${t('nr')}</dt><dd>${esc(nr)}</dd></div><div><dt>${t('ean')}</dt><dd>${a.e||t('noean')}</dd></div><div><dt>${t('grp')}</dt><dd>${esc(grp(a.g))}</dd></div><div><dt>${t('code')}</dt><dd>${M[k].c[Math.min(M[k].n-1,Math.floor(z[1]/40))]}, ${t('pos').toLowerCase()} ${i}</dd></div><div><dt>${t('facing')}</dt><dd>${(z[3]*2.5).toLocaleString(cfg.lang)} cm${n>1?' × '+n:''}</dd></div></dl><div class="pn"><button class="bt" id="pp" data-a="sp" data-v="-1">‹<span>${t('prevp')}</span></button><button class="bt" id="pn" data-a="sp" data-v="1"><span>${t('nextp')}</span>›</button></div></aside>`:`<p class="hn">${t('hint')}</p>`}`;
+async function solo(k,nb){if(!v3){view(k);if(nb)hit(nb,'plan');return}app.classList.remove('prod');so={k,i:0,u:-1};app.classList.add('solo');tools();v3.size();strip();soloUI();await v3.openSolo(k,mod(k),A,optsOf(k));if(so?.k!=k)return;v3.setPad(0,-40);v3.fitSolo(-1);if(nb)setTimeout(()=>so?.k==k&&item(nb),350)}
+function soloUI(){const{k,i,u}=so,m=mod(k),nr=i&&m.p[i-1],a=nr&&A[nr],z=i&&m.i.find(q=>q[0]==i),n=z?m.i.filter(q=>q[0]==i).length:0,id=catOf(k).id;
+ $('#so').innerHTML=`<div class="sb"><button class="bk" data-a="${i?'sm':'unsolo'}" data-v="${u}" id="sx">${ic(IC.back,22)}<span>${t(i?'backs':'backw')}</span></button><h2>${tr(catOf(k).n)}<small>${met(k)} m, ${optName(k)}</small></h2>${M[k].n>1&&!i?`<div class="sg2" role="group"><button data-a="sm" data-v="-1" aria-pressed="${u<0}">${t('whole')}</button>${M[k].c.map((c,j)=>`<button data-a="sm" data-v="${j}" aria-pressed="${u==j}">${c}</button>`).join('')}</div>`:''}<button class="pl" data-a="splan">${t('plist')}</button>${st.sel[id]!=k?`<button class="pl p" id="so-ok" data-a="take" data-v="${k}">${t('take')}</button>`:''}</div>
+ ${a?`<aside class="pc"><canvas width="640" height="520"></canvas><div class="pt">${Photos.has(nr)?'':`<p class="il">${t('illu')}</p>`}<h3>${esc(a.d)}</h3><dl><div><dt>${t('nr')}</dt><dd>${esc(nr)}</dd></div><div><dt>${t('ean')}</dt><dd>${a.e||t('noean')}</dd></div><div><dt>${t('grp')}</dt><dd>${esc(grp(a.g))}</dd></div><div><dt>${t('code')}</dt><dd>${M[k].c[Math.min(M[k].n-1,Math.floor(z[1]/40))]}, ${t('pos').toLowerCase()} ${i}</dd></div><div><dt>${t('facing')}</dt><dd>${(z[3]*2.5).toLocaleString(cfg.lang)} cm${n>1?' × '+n:''}</dd></div></dl></div><div class="pn"><button class="bt" id="pp" data-a="sp" data-v="-1" aria-label="${t('prevp')}">${ic(IC.back,18)}<span>${t('prevs')}</span></button><button class="bt" id="pn" data-a="sp" data-v="1" aria-label="${t('nextp')}"><span>${t('nexts')}</span>${ic(IC.next,18)}</button></div></aside>`:`<p class="hn">${t('hint')}</p>`}`;
  if(a)Produits.icon($('#so canvas').getContext('2d'),a.d,a.g,40,24,560,472,nr)}
-function item(nb){so.i=nb;const m=mod(so.k),z=m.i.find(q=>q[0]==nb);if(M[so.k].n>1&&so.u>=0)so.u=Math.min(M[so.k].n-1,Math.floor(z[1]/40));const id=document.activeElement?.id;soloUI();$('#app').classList.add('prod');v3.size();v3.setPad(0,innerWidth>innerHeight&&innerWidth>800?-40:-84);v3.near(nb);if(/^p[pn]$/.test(id))$('#'+id)?.focus()}
-function unsolo(){if(!so)return;so=null;$('#so').innerHTML='';$('#app').classList.remove('solo','prod');v3.setPad(0,-46);v3.closeSolo();v3.size();v3.fit(true);strip();zoomBtn()}
+function item(nb){so.i=nb;const m=mod(so.k),z=m.i.find(q=>q[0]==nb);if(M[so.k].n>1&&so.u>=0)so.u=Math.min(M[so.k].n-1,Math.floor(z[1]/40));const id=document.activeElement?.id;soloUI();app.classList.add('prod');v3.size();v3.setPad(0,innerWidth>innerHeight&&innerWidth>800?-40:-60);v3.near(nb);if(/^p[pn]$/.test(id))$('#'+id)?.focus()}
+function unsolo(){if(!so)return;so=null;$('#so').innerHTML='';app.classList.remove('solo','prod');foc=null;v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.closeSolo();v3.size();v3.fit(true);strip();tools()}
 // vignettes en perspective
 const thumbs=new Map();let tq=[],tt;function shoot(){clearTimeout(tt);const c=tq.shift();if(!c)return;if(c.isConnected&&!thumbs.has(c.dataset.k+cfg.lang+cfg.hz)&&!c.rd){Photos.of(mod(c.dataset.k)).then(()=>{c.rd=1;tq.unshift(c);clearTimeout(tt);tt=setTimeout(shoot,0)});return}if(c.isConnected){const k=c.dataset.k,q=k+cfg.lang+cfg.hz;let im=thumbs.get(q);if(!im){const H=260,W=Math.round(H*(.74+.42*(M[k].n-1)));im=v3.thumb(k,mod(k),A,optsOf(k),W,H);thumbs.set(q,im)}c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.classList.add('in')}tt=setTimeout(shoot,20)}
 const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |De |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
-function quiz(){const N=CATS.length+1,q=st.q,c=CATS[q-1],lo=!!(st.len||st.total),e=$('#li'),nav=`<div class="ix" role="group" aria-label="${t('fams')}">${[null,...CATS].map((x,i)=>`<button id="q-${i}" data-a="q" data-v="${i}" class="${(x?x.id in st.sel:lo)?'ok':''}" ${i==q?'aria-current="step"':''} aria-label="${i+1}. ${esc(x?tr(x.n):t('avail'))}">${i+1}</button>`).join('')}<button id="q-${N}" data-a="q" data-v="${N}" class="fin" ${q==N?'aria-current="step"':''}>${t('recap')}</button></div>`;
- if(q==N){e.innerHTML=`<div class="qz g"><h1>${t('recap')}</h1></div><div class="hd g"><span>${t('fam')}</span><span>${t('opt')}</span><span>${t('code')}</span><span>${t('mt')}</span></div>`+CATS.map((c,i)=>{const k=st.sel[c.id];return`<button class="rw g" id="r-${c.id}" data-a="q" data-v="${i+1}"><b>${tr(c.n)}</b><span class="o ${k?'':'z'}">${k?optName(k):c.id in st.sel?t('none'):t('todo')}</span><span class="c">${k?(M[k].n>1?M[k].c[0]+' – '+M[k].c.at(-1):M[k].c[0]):''}</span><span class="n ${k?'':'z'}">${met(k)}</span></button>`}).join('')+`<div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${N-1}">${t('back')}</button>${nav}</div>`;return}
- if(!q){e.innerHTML=`<div class="qz g"><h1 id="qt">${t('qlen')}</h1><p>${t('qlenp')}</p><div class="ms" role="radiogroup" aria-labelledby="qt">${[5,8,10,12,15,17,20,MAX].map(n=>`<button id="n-${n}" role="radio" aria-checked="${st.total==n}" data-a="len" data-v="${n}">${n}<small>m</small></button>`).join('')}</div><div class="mo"><div class="sp big"><button id="lm" data-a="len" data-d="-1" aria-label="${t('less')}" ${st.total>1?'':'disabled'}>−</button><output>${st.total?st.total+' m':'–'}</output><button id="lp" data-a="len" data-d="1" aria-label="${t('more')}" ${st.total<MAX?'':'disabled'}>+</button></div><button class="un" id="n-0" role="radio" aria-checked="${!!st.len&&!st.total}" data-a="len" data-v="0"><i></i>${t('undef')}</button></div>${st.total>=MAX?`<p class="mx">${t('max')}</p>`:''}</div>
- <div class="ft g"><button class="bt" id="bk" data-a="home">${t('home')}</button>${nav}<button class="bt p" id="fw" data-a="q" data-v="1" ${lo?'':'disabled'}>${t('next')}</button></div>`;return}
- const k=st.sel[c.id],done=c.id in st.sel;
- e.innerHTML=`<div class="qz g"><h1 id="qt">${tr(QS[c.id])}</h1><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-labelledby="qt"><div><button class="pk" id="p-0" role="radio" aria-checked="${k===''}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong><i></i>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i>${met(x[0])} m, ${low(tr(x[1]))}</strong></button><div class="rf"><small>${M[x[0]].c.length>1?M[x[0]].c[0]+' à '.replace('à',cfg.lang=='fr'?'à':cfg.lang=='nl'?'tot':'bis')+M[x[0]].c.at(-1):M[x[0]].c[0]}<br>${t('refs',{n:nart(x[0])})}</small><button class="dt" id="t-${x[0]}" data-a="${v3?'solo':'view'}" data-v="${x[0]}">${t('see')}</button></div></div>`).join('')}</div></div>
- <div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${q-1}" ${q?'':'disabled'}>${t('back')}</button>${nav}<button class="bt p" id="fw" data-a="q" data-v="${q+1}" ${done?'':'disabled'}>${t(q==N-1?'recap':'next')}</button></div>`;
- const cv=[...e.querySelectorAll('canvas')];if(v3){tq=cv;for(const x of cv){const n=M[x.dataset.k].n;x.width=260*(.74+.42*(n-1));x.height=260}tt=setTimeout(shoot,thumbs.has(cv[0].dataset.k+cfg.lang+cfg.hz)?0:60)}else cv.forEach(x=>{paint(x,x.dataset.k,14,116);x.classList.add('in')})}
+function shots(e){const cv=[...e.querySelectorAll('canvas')];if(!v3)return cv.forEach(x=>{paint(x,x.dataset.k,14,116);x.classList.add('in')});tq=cv;for(const x of cv){const n=M[x.dataset.k].n;x.width=260*(.74+.42*(n-1));x.height=260}tt=setTimeout(shoot,thumbs.has(cv[0].dataset.k+cfg.lang+cfg.hz)?0:60)}
+/* ---------- les quatre étapes ---------- */
+// trois produits photographiés par famille
+const FP={AB:['98837348','988051148','98807330'],IN:['98628335','98614740','986252148'],MS:['989310155','989382155','989342355'],HZ:['988591655','984623155','988598155'],MSV:['988904155','988911155','98890020'],KU:['989012017','989042017','989092017'],KP:['988610154','988617154','988622354'],VZ:['989712055','989731055','989774055'],KW:['984841117','984844117','984820855'],WC:['98869441','02.172.01..0000','58.202.01..0000'],RB:['973550117','989181117','98930700'],RS:['9859120012','98890010','989819455']};
+function famArt(cv,id){const L=FP[id].filter(n=>A[n]);Photos.load(L).then(()=>{const x=cv.getContext('2d');L.forEach((n,i)=>Produits.icon(x,A[n].d,A[n].g,14+i*156,18,140,140,n));cv.classList.add('in')})}
+let ps=0;
+function panel(){const e=$('#pa'),y=ps==st.s?e.scrollTop:0;const f=[,len1,fam2,ray3,end4][st.s];if(!(st.s==2&&ps==2&&e.dataset.l==cfg.lang)){e.innerHTML=f();e.dataset.l=cfg.lang}ps=st.s;if(st.s==2)fam2s(e);if(st.s==3)shots(e);e.scrollTop=y}
+// 1. longueur
+function len1(){return`<div class="q1"><h1 id="qt">${t('qlen')}</h1><p>${t('qlenp')}</p><div class="ru" role="radiogroup" aria-labelledby="qt">${Array.from({length:MAX},(_,i)=>i+1).map(n=>`<button id="n-${n}" role="radio" aria-checked="${st.total==n}" class="${n<=st.total?'in':''}" data-a="len" data-v="${n}" aria-label="${n} m">${n}</button>`).join('')}</div>
+ <div class="mo"><div class="sp"><button id="lm" data-a="len" data-d="-1" aria-label="${t('less')}" ${st.total>1?'':'disabled'}>−</button><output>${st.total?st.total+' m':'–'}</output><button id="lp" data-a="len" data-d="1" aria-label="${t('more')}" ${st.total<MAX?'':'disabled'}>+</button></div><button class="un" id="n-0" role="checkbox" aria-checked="${!!st.len&&!st.total}" data-a="len" data-v="0"><i>${ic(IC.ok,14)}</i>${t('undef')}</button></div></div>`}
+// 2. familles
+function fam2(){return`<div class="qh"><div><h1>${t('qfam')}</h1><p id="fp"></p></div><div class="qa" id="fa"></div></div><div id="fm"></div><div class="fg" role="group">${CATS.map(c=>`<button class="fc" id="f-${c.id}" role="checkbox" data-a="fam" data-v="${c.id}"><canvas width="480" height="176"></canvas><i>${ic(IC.ok,16)}</i><b>${tr(c.n)}<em></em></b><small>${tr(c.h).split('. ')[0].replace(/\.$/,'')}</small></button>`).join('')}</div>`}
+function fam2s(e){const n=picked().length,o=over();$('#fp').textContent=st.total?t(n&&left()?'qfaml':'qfamp',{n:n&&left()?left():st.total}):t('qfamu');$('#fa').innerHTML=`${st.total?`<button class="bt" id="fpr" data-a="prop">${t('prop',{n:st.total})}</button>`:''}<button class="bt" id="fal" data-a="fall">${t(n==IDS.length?'fnone':'fall')}</button>`;
+ $('#fm').innerHTML=o?`<div class="ms al"><span>${t('toomany',{n:sum(),t:st.total})}</span>${sum()<=MAX?`<button class="bt" data-a="tot" data-v="${sum()}">${t('goto',{n:sum()})}</button>`:''}</div>`:'';
+ for(const c of CATS){const b=$('#f-'+c.id),k=st.sel[c.id];b.setAttribute('aria-checked',!!k);b.querySelector('em').textContent=k?met(k)+' m':'';const cv=b.querySelector('canvas');if(!cv.dn){cv.dn=1;famArt(cv,c.id)}}}
+const span=k=>{const c=M[k].c;return c.length>1?c[0]+{fr:' à ',nl:' tot ',de:' bis '}[cfg.lang]+c.at(-1):c[0]};
+// 3. rayon
+function ray3(){if(!st.sel[st.f])st.f=chosen()[0];const c=CAT[st.f],k=st.sel[c.id],ch=chosen(),j=ch.indexOf(c.id);
+ return`<div class="r3"><section><div class="qh"><div><h1 id="qt">${tr(QS[c.id])}</h1><p>${tr(c.h)}</p></div><div class="qa">${ch.length>1?`<div class="mv" role="group" aria-label="${t('reord')}"><button id="ml" data-a="mv" data-v="-1" ${j?'':'disabled'} aria-label="${t('mvl')}">${ic(IC.back,18)}</button><span>${t('move')}</span><button id="mr" data-a="mv" data-v="1" ${j<ch.length-1?'':'disabled'} aria-label="${t('mvr')}">${ic(IC.next,18)}</button></div>`:''}<button class="bt" id="rm" data-a="rem">${t('remove')}</button></div></div>
+ <div class="op n${c.o.length}" role="radiogroup" aria-labelledby="qt">${c.o.map(x=>`<div class="${k==x[0]?'on':''}"><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i><span>${met(x[0])} m, ${low(tr(x[1]))}</span></strong></button><div class="rf"><small>${span(x[0])}<br>${t('refs',{n:nart(x[0])})}</small><button class="lk" id="t-${x[0]}" data-a="solo" data-v="${x[0]}">${t('look')}</button></div></div>`).join('')}</div></section><aside>${status()}</aside></div>`}
 let acts=[];const act=x=>acts.push(x)-1;
-function side(){acts=[];const n=sum(),d=st.total?st.total-n:0,end=st.q>CATS.length||d<0,ch=chosen(),a=end?advise():[],tp=tips(),ok=ready();
- const row=(id,a,v,l,f)=>`<button class="dr" id="${id}" data-a="${a}" ${v!=null?`data-v="${v}"`:''} ${ok?'':'disabled'}><span>${t(l)}</span><i>${f}</i></button>`;
- $('#sd').innerHTML=`<div class="tt"><h2>${t('avail')}</h2><div class="sp"><button id="am" data-a="av" data-v="-1" aria-label="${t('less')}" ${st.total?'':'disabled'}>−</button><output class="${st.total?'':'u'}">${st.total?st.total+' m':t('undef')}</output><button id="ap" data-a="av" data-v="1" aria-label="${t('more')}" ${st.total<MAX?'':'disabled'}>+</button></div></div>${st.total?`<div class="pg ${d<0?'al':''}"><i style="width:${Math.min(100,n/st.total*100)}%"></i></div>`:''}
- <p class="fa">${d?`<b class="${end?'':'q'}">${t(d>0?'left':'over',{n:Math.abs(d)})}</b>`:''}<span>${ch.reduce((s,i)=>s+M[st.sel[i]].c.length,0)} ${t('mods').toLowerCase()}</span><span>${new Set(ch.flatMap(i=>mod(st.sel[i]).p.filter(Boolean))).size.toLocaleString(cfg.lang=='de'?'de-DE':cfg.lang=='nl'?'nl-BE':'fr-BE')} ${t('artn').toLowerCase()}</span></p>
- ${d&&end?`<button class="bt" id="fx" data-a="fix">${t(d>0?'fix':'adj')}</button>${a.map(x=>`<div class="sg"><span>${esc(x.txt)}</span><button data-a="act" data-v="${act(x.ch)}">${t('apply')}</button></div>`).join('')}`:''}
- ${tp.map(x=>`<div class="sg v"><span>${esc(x.txt)}</span>${x.ch?`<button data-a="act" data-v="${act(x.ch)}">${esc(x.b)}</button>`:''}</div>`).join('')}
- ${INV?`<button class="bt go" id="x0" data-a="send" ${ok?'':'disabled'}>${t('send')}</button>`:''}<h2>${t('exports')}</h2>${n&&!ok&&end?`<p class="mu">${t('lock')}</p>`:''}${row('x1','pdf',0,'pdf','PDF')}${row('x2','pdf',1,'pdff','PDF')}${INV?'':row('x3','csv',null,'csv','CSV')+row('x4','mail',null,'mail','')+`<h2>${t('client')}</h2><button class="bt p" id="x7" data-a="inv">${t('invite')}</button>`}
- <div class="ll">${ch.length>1?`<button class="lk" id="x5" data-a="ord">${t('reord')}</button>`:''}${INV?'':`<button class="lk" id="x6" data-a="save">${t('save')}</button>`}</div>`}
+function status(){acts=[];const o=over(),l=left(),n=sum(),tp=tips(),ad=o||l?advise().slice(0,3):[],refs=new Set(chosen().flatMap(i=>mod(st.sel[i]).p.filter(Boolean))).size.toLocaleString({fr:'fr-BE',nl:'nl-BE',de:'de-DE'}[cfg.lang]);
+ return`<h2 class="${o?'al':''}">${o?t('over',{n:o}):l?t('left',{n:l}):st.total?t('full'):t('totm',{n})}</h2>${st.total?`<div class="pg ${o?'al':''}"><i style="width:${Math.min(100,n/st.total*100)}%"></i></div>`:''}<p>${t('stat',{m:n,r:refs})}</p>
+ ${o||l?`<button class="bt p" id="fx" data-a="fix">${t(o?'adj':'fix')}</button>${n<=MAX?`<button class="bt" id="kp" data-a="tot" data-v="${n}">${t('keepm',{n})}</button>`:''}`:''}
+ ${ad.length?`<h3>${t('orr')}</h3>`:''}${ad.map(x=>`<button class="ad" data-a="act" data-v="${act(x.ch)}">${esc(x.txt)}${ic(IC.next,16)}</button>`).join('')}
+ ${tp.map(x=>`<div class="tp"><p>${esc(x.txt)}</p><button class="lk" data-a="act" data-v="${act(x.ch)}">${esc(x.b)}</button></div>`).join('')}
+ <button class="bt" id="ed" data-a="go" data-v="2">${t('editf')}</button>`}
+// 4. terminer
+function end4(){const o=over(),l=left(),row=(id,a,v,h,p,f)=>`<button class="dr" id="${id}" data-a="${a}" ${v!=null?`data-v="${v}"`:''} ${ready()?'':'disabled'}><span>${t(h)}<small>${t(p)}</small></span><i>${f}</i>${ic(IC.next,18)}</button>`;
+ return`<div class="e4"><section><h2>${t('e1')}</h2>${chosen().map(i=>`<button class="rw" id="r-${i}" data-a="seg" data-v="${i}"><span>${tr(CAT[i].n)}<small>${optName(st.sel[i])}</small></span><b>${met(st.sel[i])} m</b></button>`).join('')}<div class="rw to"><span>${t('tot')}</span><b>${sum()} m</b></div></section>
+ <section><h2>${t(INV?'e2c':'e2')}</h2>${['client','city','contact',...(INV?[]:['date'])].map(k=>`<label for="i-${k}">${t(k)}<input id="i-${k}" data-k="${k}" type="${k=='date'?'date':'text'}" value="${esc(st[k])}" autocomplete="off"></label>`).join('')}</section>
+ <section><h2>${t('exports')}</h2>${o?`<div class="ms al"><span>${t('over',{n:o})}</span><button class="bt" data-a="fix">${t('adj')}</button></div>`:l?`<div class="ms"><span>${t('left',{n:l})}</span><button class="bt" data-a="fix">${t('fix')}</button></div>`:''}${row('x1','pdf',0,'pdf','pdfp','PDF')}${row('x2','pdf',1,'pdff','pdffp','PDF')}${INV?'':row('x3','csv',null,'csv','csvp','CSV')+row('x4','mail',null,'mail','mailp','')}</section></div>`}
+function foot(){const s=st.s;$('#ft').innerHTML=`<button class="bt" id="bk" data-a="${s==1?'home':'go'}" data-v="${s-1}">${ic(IC.back,18)}<span>${t(s==1?'home':'back')}</span></button><p>${s==1?(st.len&&!st.total?t('f1u'):''):s==2?(picked().length?t('f2',{f:picked().length,n:sum()}):t('f20')):s==3?t('f3'):''}</p>${s<4?`<button class="bt go" id="fw" data-a="go" data-v="${s+1}" ${can(s+1)?'':'disabled'}><span>${t('n'+s)}</span>${ic(IC.next,18)}</button>`:INV?`<button class="bt go" id="x0" data-a="send" ${ready()?'':'disabled'}><span>${t('send')}</span>${ic(IC.next,18)}</button>`:`<button class="bt" id="nw" data-a="new"><span>${t('newr')}</span></button>`}`}
 /* ---------- fenêtres ---------- */
 const dhead=(h,x='')=>`<div class="dh"><h3>${h}</h3>${x}<button class="x cl" data-a="close" aria-label="${t('close')}">×</button></div>`;
 function show(){if(!dlg.open)dlg.showModal()}
@@ -174,12 +212,18 @@ function mark(){const h=$('#dp .hl');if(!h)return;const m=mod(vk),i=m.i.find(i=>
 let io;function list(q){const m=mod(vk),w=q.toLowerCase().trim().split(/\s+/);
  const r=m.p.map((nr,i)=>[i+1,nr,A[nr]]).filter(x=>x[2]&&w.every(y=>(x[0]+' '+x[1]+' '+x[2].d+' '+x[2].e+' '+grp(x[2].g)).toLowerCase().includes(y)));
  $('#vl').innerHTML=r.map(([i,nr,a])=>`<button class="it ${vh==i?'on':''}" data-a="hit" data-v="${i}"><b>${i}</b><canvas width="108" height="108" data-n="${esc(nr)}"></canvas><span>${esc(a.d)}<small>${esc(nr)}<br>${a.e?esc(a.e):t('noean')}</small></span></button>`).join('')||`<p style="padding:14px 16px">${t('nohit')}</p>`;
- io?.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const c=e.target.querySelector('canvas'),a=A[c.dataset.n];Photos.load([c.dataset.n]).then(()=>Produits.icon(c.getContext('2d'),a.d,a.g,4,4,100,100,c.dataset.n))}),{root:$('#vl'),rootMargin:'300px'});document.querySelectorAll('.it').forEach(e=>io.observe(e))}
+ icons('#vl')}
+function icons(q){const r=$(q);io?.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const c=e.target.querySelector('canvas'),a=A[c.dataset.n],z=c.width-8;Photos.load([c.dataset.n]).then(()=>Produits.icon(c.getContext('2d'),a.d,a.g,4,4,z,z,c.dataset.n))}),{rootMargin:'300px'});r.querySelectorAll('.it').forEach(e=>io.observe(e))}
 function hit(i,from){vh=i;if(vt=='tech'){const p=$('#dp'),x=p.scrollLeft,y=p.scrollTop;draw();p.scrollLeft=x;p.scrollTop=y}else mark();
  if(from=='plan'&&!$(`.it[data-v="${i}"]`)){$('#vs').value='';list('')}document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.v==i));
  const el=from=='plan'?$(`.it[data-v="${i}"]`):vt=='tech'?$(`#dp [data-i="${i}"]`):$('#dp .hl');el?.scrollIntoView({block:'center',inline:'center'})}
-const projDlg=()=>small(t('proj'),['client','city','contact','date'].map(k=>`<label for="i-${k}">${t(k)}<input id="i-${k}" data-k="${k}" type="${k=='date'?'date':'text'}" value="${esc(st[k])}" autocomplete="off"></label>`).join('')+`<button class="bt p" data-a="close">${t('ok')}</button>`);
-function filesDlg(){const l=store.get(K+'files',[]);small(t('files'),l.map(f=>`<div class="ln"><span>${esc([f.client,f.city].filter(Boolean).join(', ')||t('noname'))}<small>${sum(f.sel)} m, ${dfmt(f.date)}</small></span><button data-a="open" data-v="${esc(f.k)}">${t('open')}</button><button data-a="del" data-v="${esc(f.k)}">${t('del')}</button></div>`).join('')+`<p class="mu" style="margin-top:12px">${l.length?t('local'):t('nof')}</p><button class="bt" data-a="save">${t('save')}</button><button class="bt" data-a="new">${t('newp')}</button>`)}
+function menuDlg(){const l=store.get(K+'files',[]);small(t('menu'),`<div class="me"><button class="bt p" data-a="new">${t('newr')}</button><button class="bt" data-a="inv">${t('invite')}</button><button class="bt" data-a="set">${t('set')}</button></div><h2>${t('files')}</h2><p class="mu">${t(l.length?'local':'nof')}</p>${l.map(f=>`<div class="ln"><button class="op1" data-a="open" data-v="${esc(f.k)}"><b>${esc([f.client,f.city].filter(Boolean).join(', ')||t('noname'))}</b><small>${sum(f.sel)} m, ${dfmt(f.date)}${f.k==st.k?', '+t('cur'):''}</small></button><button class="lk" data-a="del" data-v="${esc(f.k)}">${t('del')}</button></div>`).join('')}`)}
+// recherche dans tout le catalogue, d'abord dans le rayon composé
+let IX;function index(){IX={};for(const c of CATS)for(const o of c.o){const m=mod(o[0]);m.p.forEach((n,i)=>{if(n&&A[n])(IX[n]=IX[n]||[]).push([o[0],i+1])})}}
+function findDlg(){index();small(t('find'),`<input id="fs" type="search" placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off"><div id="fl"></div>`);dlg.classList.add('fd');findList('');$('#fs').focus()}
+function findList(q){const w=q.toLowerCase().trim().split(/\s+/).filter(Boolean),sel=new Set(Object.values(st.sel).filter(Boolean)),R=[];
+ if(w.join('').length>1)for(const n in IX){const a=A[n],h=(n+' '+a.d+' '+a.e+' '+grp(a.g)).toLowerCase();if(!w.every(y=>h.includes(y)))continue;const m=IX[n].find(x=>sel.has(x[0]));R.push({n,a,m:m||IX[n][0],i:!!m})}
+ R.sort((x,y)=>y.i-x.i);$('#fl').innerHTML=(w.join('').length<2?`<p class="mu">${t('findp')}</p>`:R.length?`<p class="mu">${t('found',{n:R.length,i:R.filter(x=>x.i).length})}</p>`:`<p class="mu">${t('nohit')}</p>`)+R.slice(0,60).map(x=>`<button class="it" data-a="solo" data-v="${x.m[0]}" data-i="${x.m[1]}"><canvas width="128" height="128" data-n="${esc(x.n)}"></canvas><span>${esc(x.a.d)}<small>${esc(x.n)}</small><small class="${x.i?'y':''}">${x.i?tr(catOf(x.m[0]).n)+', '+t('pos').toLowerCase()+' '+x.m[1]:t('notin',{c:tr(catOf(x.m[0]).n)})}</small></span></button>`).join('');icons('#fl')}
 /* ---------- échanges avec le client ---------- */
 const fld=(id,k,v,type='text',x='')=>`<label for="${id}">${t(k)}<input id="${id}" type="${type}" value="${esc(v)}" autocomplete="off" ${x}></label>`;
 const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
@@ -190,12 +234,11 @@ function invOut(){const g=(k)=>T[inv.l][k],ok=isMail(inv.m);if(!ok){$('#ob').inn
  const o={l:inv.l,m:inv.m,h:cfg.hz};if(inv.n)o.n=inv.n;const p=cfg.prio.map(i=>IDS.indexOf(i).toString(36)).join('');if(p!='0123456789ab')o.p=p;
  msg({to:isMail(inv.e)?inv.e:'',sub:g('invsub'),body:`${g('mhello')}\n\n${g('invbody')}\n\n${base()}#c=${enc(o)}\n\n${g('mbye')}`,ln:`${base()}#c=${enc(o)}`})}
 let cur;function msg(m){cur=m;$('#ob').innerHTML=`<a class="bt p" id="ml" href="${esc(mailto(m.to,m.sub,m.body))}" target="_top">${t('openmail')}</a><button class="bt" data-a="cpy" data-v="ln">${t('copylink')}</button><button class="bt" data-a="cpy" data-v="body">${t('copymsg')}</button>`}
-function sendDlg(){small(t('send'),`<p class="mu">${t('sendp',{m:esc(INV.m)})}</p>${['client','city','contact'].map(k=>`<label for="i-${k}">${t(k)}<input id="i-${k}" data-k="${k}" value="${esc(st[k])}" autocomplete="off"></label>`).join('')}${outBox}<p class="mu" style="margin-top:14px">${t('sendn')}</p>`);sendOut()}
+function sendDlg(){small(t('send'),`<p class="mu">${t('sendp',{m:esc(INV.m)})}</p>${outBox}<p class="mu" style="margin-top:14px">${t('sendn')}</p>`);sendOut()}
 function sendOut(){const[a,b]=packSel(st.sel,st.order),o={n:st.client,y:st.city,k:st.contact,d:today(),t:st.total,s:a,o:b,h:cfg.hz},ln=`${base()}#r=${enc(o)}`;
  msg({to:isMail(INV.m)?INV.m:'',sub:t('sendsub')+(st.client?', '+st.client:''),body:`${t('mhello')}\n\n${t('sendbody',{n:sum()})}\n\n${chosen().map(i=>`- ${tr(CAT[i].n)}, ${met(st.sel[i])} m, ${optName(st.sel[i])} (${codes(st.sel[i])})`).join('\n')}\n\n${t('sendlink')}\n${ln}\n\n${t('mbye')}\n${[st.contact,st.client,st.city].filter(Boolean).join('\n')}`,ln})}
 const mvs=(a,i,j,n)=>`<button data-a="${a}" data-v="${i}" data-d="-1" aria-label="${t('less')}" ${j?'':'disabled'}>↑</button><button data-a="${a}" data-v="${i}" data-d="1" aria-label="${t('more')}" ${j<n-1?'':'disabled'}>↓</button>`;
-const setDlg=()=>small(t('set'),`<h2>${t('hz')}</h2><select id="hz" aria-label="${t('hz')}"><option value="n" ${cfg.hz=='n'?'selected':''}>${t('hzn')}</option><option value="o" ${cfg.hz=='o'?'selected':''}>${t('hzo')}</option></select><h2 style="margin-top:24px">${t('prio')}</h2><p class="mu">${t('priop')}</p>${cfg.prio.map((i,j)=>`<div class="ln"><b>${j+1}. ${tr(CAT[i].n)}</b>${mvs('pr',i,j,IDS.length)}</div>`).join('')}<button class="bt" data-a="prr">${t('reset')}</button>`);
-const ordDlg=()=>{const ch=chosen();small(t('reord'),ch.map((i,j)=>`<div class="ln"><b>${tr(CAT[i].n)}<small>${codes(st.sel[i])}</small></b>${mvs('mv',i,j,ch.length)}</div>`).join(''))};
+const setDlg=()=>small(t('set'),`${fld('v-m','mymail',cfg.mail||'','email')}<label for="hz">${t('hz')}<select id="hz"><option value="n" ${cfg.hz=='n'?'selected':''}>${t('hzn')}</option><option value="o" ${cfg.hz=='o'?'selected':''}>${t('hzo')}</option></select></label><h2>${t('prio')}</h2><p class="mu">${t('priop')}</p>${cfg.prio.map((i,j)=>`<div class="ln"><b>${j+1}. ${tr(CAT[i].n)}</b>${mvs('pr',i,j,IDS.length)}</div>`).join('')}<button class="bt" data-a="prr">${t('reset')}</button>`);
 const dfmt=d=>{const p=String(d||'').split('-');return p.length==3?p[2]+'/'+p[1]+'/'+p[0]:''};
 let tm;function toast(s){const e=$('#toast');(dlg.open?dlg:document.body).append(e);e.textContent=s;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3000)}
 /* ---------- exports ---------- */
@@ -222,7 +265,7 @@ let logoPng;const m0=k=>mod(k).h;function cropJpg(im){const c=document.createEle
 const tj={};function thumbJpg(nr){if(!Photos.get(nr))return null;if(tj[nr])return tj[nr];const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,110,110);Produits.photo(x,nr,2,2,106,106);return tj[nr]=c.toDataURL('image/jpeg',.82)}
 function makePDF(full){const D=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
  const W=297,H=210,g=14,ch=chosen(),ink=()=>D.setTextColor(18,25,29),f=(b,z)=>{D.setFont('helvetica',b?'bold':'normal');D.setFontSize(z)};
- D.setProperties({title:pt(t('plan')+' '+st.client)});
+ D.setProperties({title:pt(t('sub')+' '+st.client)});
  if(logoPng)D.addImage(logoPng,'PNG',g,11,49.9,5.5);ink();f(0,10);D.text(pt(t('sub')+' - '+t('kit')),W-g,15.5,{align:'right'});D.setDrawColor(29,29,27);D.setLineWidth(.3);D.line(g,20,W-g,20);f(1,17);D.text(pt((st.client||t('noname'))+(st.city?', '+st.city:'')),g,30);f(0,10);D.text(pt([dfmt(st.date),st.contact].filter(Boolean).join('   ')),g,36);f(1,17);D.text(sum()+' m',W-g,30,{align:'right'});
  const s=Math.min((W-2*g)/(40*sum()),66/(Rayon.TOP+83));let x=g;const y=41,ph=(Rayon.TOP+83)*s;
  for(const i of ch){const k=st.sel[i],w=40*met(k)*s;const im=frontOf(k,10);D.addImage(cropJpg(im),'JPEG',x,y+(80-m0(k))*s,w,im.H*s);x+=w}
@@ -240,42 +283,57 @@ function makePDF(full){const D=new jspdf.jsPDF({unit:'mm',format:'a4',orientatio
  const N=D.getNumberOfPages();for(let p=1;p<=N;p++){D.setPage(p);const q=D.internal.pageSize;D.setTextColor(90,105,113);f(0,8);D.text(pt(`Kirchhoff - ${t('sub')}${st.client?' - '+st.client:''}`),g,q.getHeight()-6);D.text(`${t('page')} ${p}/${N}`,q.getWidth()-g,q.getHeight()-6,{align:'right'})}
  return D}
 /* ---------- actions ---------- */
-const keep=(b,f)=>{const id=b.id;f();if(id)$('#'+id)?.focus({preventScroll:true})};
+const keep=(b,f)=>{const id=b.id;f();if(id){const n=$('#'+id);if(n&&!n.disabled)n.focus({preventScroll:true})}};
 const swapIn=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]};
+const focusFam=i=>{if(!v3||mode!='3d'||v3.len<4)return;const l=[...v3.map.values()].sort((a,b)=>a.userData.x-b.userData.x),j=l.findIndex(m=>m.userData.k.replace(/^HZ1[no]$/,'HZ1')==st.sel[i]);if(j>=0){v3.focus(j);foc=i}};
+const recalc=(ids,lock)=>{const b={...st.sel};setSel(ids,lock);return IDS.filter(i=>b[i]&&st.sel[i]&&met(b[i])!=met(st.sel[i]))};
+const told=(L,b)=>{if(L.length)toast(t('auto')+' '+L.map(i=>`${tr(CAT[i].n)} ${met(b[i])} → ${met(st.sel[i])} m`).join(', '))};
+function choose(id,k){ // assortiment choisi à la main : les autres familles s'ajustent
+ snap();const b={...st.sel};st.man[id]=1;st.sel[id]=k;st.f=id;const ids=picked(),lk=locks(),c=compose(st.total,ids,lk);
+ let L=[];if(st.total&&sum(c)<=st.total&&c[id]==k){st.sel=Object.fromEntries(IDS.map(i=>[i,c[i]||'']));L=ids.filter(i=>i!=id&&b[i]&&met(b[i])!=met(st.sel[i]))}
+ for(const i in st.man)if(st.sel[i]!=lk[i])delete st.man[i];return()=>told(L,b)}
 const X={
- len(b){const d=+b.dataset.d;st.total=d?Math.min(MAX,Math.max(1,(st.total||(d>0?0:1))+d)):+b.dataset.v;st.len=1;const id=b.id;persist();stage();strip();quiz();side();const n=$('#'+id);n&&!n.disabled&&n.focus({preventScroll:true})},
- home(){unsolo();home=true;render()},go(){home=false;v3&&(v3.len=0);render()},solo(b){solo(b.dataset.v,+b.dataset.i||0)},unsolo(){unsolo()},sm(b){$('#app').classList.remove('prod');v3.size();so.i=0;so.u=+b.dataset.v;soloUI();v3.clearPatch();v3.hi(null);v3.setPad(0,-40);v3.fitSolo(so.u)},sp(b){const m=mod(so.k),L=m.i.filter(q=>m.p[q[0]-1]).map(q=>q[0]).filter((x,i,a)=>a.indexOf(x)==i).sort((a,b)=>a-b);item(L[(L.indexOf(so.i)+ +b.dataset.v+L.length)%L.length])},splan(){const k=so.k,i=so.i;view(k);if(i){hit(i,'plan');hit(i,'list')}},
- seg(b){const i=b.dataset.v;if(so)return solo(st.sel[i]);foc=st.sel[i];st.q=IDS.indexOf(i)+1;persist();quiz();strip();side();zoomBtn();if(v3&&mode=='3d'){v3.touched=true;const m=[...v3.map.values()].find(m=>m.userData.k.replace(/^HZ1[no]$/,'HZ1')==st.sel[i]);if(m)v3.focus([...v3.map.values()].sort((a,b)=>a.userData.x-b.userData.x).indexOf(m))}},
- raz(){const p=JSON.parse(JSON.stringify({sel:st.sel,order:st.order,q:st.q}));Object.assign(st,{sel:fresh().sel,order:fresh().order,q:1});foc=null;if(v3)v3.touched=false;$('#co').innerHTML='';render();razp=p;zoomBtn();$('#zu')?.focus({preventScroll:true});toast(t('razd'))},
- unraz(){if(!razp)return;Object.assign(st,razp);razp=null;render();$('#zr')?.focus({preventScroll:true})},
- noco(){foc=null;touch3(null);zoomBtn()},seem(b){view(b.dataset.v);hit(+b.dataset.d,'plan');hit(+b.dataset.d,'list')},
- pres(){$('#zb').innerHTML='';const a=$('#app');a.classList.add('pres');$('#co').innerHTML='';v3.hi(null);$('#pq').innerHTML=`<div>${LOGO}<p><b>${esc(pname()==t('newp')?t('htitle'):pname())}</b>${sum()} m</p></div><button class="x" id="qp" data-a="quit" aria-label="${t('quit')}">×</button>`;document.documentElement.requestFullscreen?.().catch(()=>{});setTimeout(()=>{v3.setPad(0);v3.size();v3.present();v3.draw()},350);$('#qp').focus()},
- quit(){const a=$('#app');if(!a.classList.contains('pres'))return;a.classList.remove('pres');$('#pq').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v3.tour=null;v3.touched=false;requestAnimationFrame(()=>{v3.setPad(0,-46);v3.size();v3.fit();zoomBtn()})},
+ home(){unsolo();home=true;render()},resume(){home=false;foc=null;v3&&(v3.len=0);render()},
+ go(b){const s=+b.dataset.v;if(!can(s))return;const id=b.id;if(st.s==2)st.f='';st.s=s;foc=null;if(v3)v3.touched=false;render();$('#pa').scrollTop=0;if(v3&&mode=='3d'){v3.size();v3.fit()}const n=$('#'+(id=='fw'&&$('#fw')?'fw':id=='bk'?'bk':'s-'+s));n&&!n.disabled&&n.focus({preventScroll:true})},
+ len(b){snap();const d=+b.dataset.d;st.total=d?Math.min(MAX,Math.max(1,(st.total||(d>0?0:1))+d)):+b.dataset.v;if(!d&&!st.total)st.man={};st.len=1;if(sum())recalc(picked());keep(b,render)},
+ tot(b){snap();st.total=+b.dataset.v;st.len=1;if(st.s==2)recalc(picked());render()},
+ fam(b){snap();const i=b.dataset.v,L=picked(),on=L.includes(i);if(on)delete st.man[i];recalc(on?L.filter(x=>x!=i):[...L,i]);st.f=on?'':i;keep(b,render)},
+ prop(b){const s=solve(st.total);if(!s)return;snap();st.man={};st.sel=Object.fromEntries(IDS.map(i=>[i,s[i]||'']));recalc(picked());keep(b,render)},
+ fall(b){snap();const all=picked().length==IDS.length;st.man={};recalc(all?[]:IDS);keep(b,render)},
+ pick(b){const id=st.f,k=b.dataset.v;if(st.sel[id]==k)return;const f=choose(id,k);foc=null;keep(b,render);f();if(v3&&mode=='3d')v3.arrive(k+(k=='HZ1'?cfg.hz:''))},
+ take(b){const k=b.dataset.v;const f=choose(catOf(k).id,k);unsolo();st.s=3;st.len=st.len||1;render();f()},
+ rem(){snap();const b={...st.sel},i=st.f;delete st.man[i];const L=recalc(picked().filter(x=>x!=i));st.f='';foc=null;if(!sum())st.s=2;render();told(L,b)},
+ mv(b){const ch=chosen(),i=ch.indexOf(st.f),j=i+ +b.dataset.v;if(!ch[j])return;snap();swapIn(st.order,st.order.indexOf(ch[i]),st.order.indexOf(ch[j]));keep(b,render)},
+ seg(b){const i=b.dataset.v;st.f=i;if(so)return solo(st.sel[i]);const id='g-'+i;st.s=3;foc=null;render();focusFam(i);tools();$('#'+id)?.focus({preventScroll:true})},
+ act(b){snap();const c=acts[b.dataset.v];Object.assign(st.sel,c);for(const i in c)if(c[i])st.f=i;foc=null;render()},
+ fix(){snap();const id=st.f,c=compose(st.total,picked(),st.man[id]?{[id]:st.sel[id]}:{});let s=sum(c)==st.total?c:solve(st.total,st.sel);if(s){st.man={};st.sel=Object.fromEntries(IDS.map(i=>[i,s[i]||'']))}foc=null;render()},
+ raz(){snap();Object.assign(st,{sel:{},order:[...IDS],man:{},f:'',s:st.len?2:1});foc=null;if(v3)v3.touched=false;render();toast(t('razd'));$('#un')?.focus({preventScroll:true})},
+ undo(b){const h=hist.pop();if(!h)return;const s=st.s,z=!sum();Object.assign(st,JSON.parse(h));if(!z)st.s=s;foc=null;keep(b,render)},
+ solo(b){if(dlg.open)dlg.close();st.f=st.sel[catOf(b.dataset.v).id]?catOf(b.dataset.v).id:st.f;solo(b.dataset.v,+b.dataset.i||0)},unsolo(){unsolo();if(st.s==3)panel()},
+ sm(b){app.classList.remove('prod');v3.size();so.i=0;so.u=+b.dataset.v;soloUI();v3.clearPatch();v3.hi(null);v3.setPad(0,-40);v3.fitSolo(so.u)},
+ sp(b){const m=mod(so.k),L=m.i.filter(q=>m.p[q[0]-1]).map(q=>q[0]).filter((x,i,a)=>a.indexOf(x)==i).sort((a,b)=>a-b);item(L[(L.indexOf(so.i)+ +b.dataset.v+L.length)%L.length])},
+ splan(){const k=so.k,i=so.i;view(k);if(i){hit(i,'plan');hit(i,'list')}},
+ all3(){foc=null;tools();v3.touched=false;v3.fit()},find(){findDlg()},menu(){menuDlg()},
+ pres(){const a=app;$('#zb').innerHTML='';a.classList.add('pres');v3.hi(null);$('#pq').innerHTML=`<div>${LOGO}<p><b>${esc(pname()||t('sub'))}</b>${sum()} m</p></div><button class="x" id="qp" data-a="quit" aria-label="${t('quit')}">×</button>`;document.documentElement.requestFullscreen?.().catch(()=>{});setTimeout(()=>{v3.setPad(0);v3.size();v3.present();v3.draw()},350);$('#qp').focus()},
+ quit(){if(!app.classList.contains('pres'))return;app.classList.remove('pres');$('#pq').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v3.tour=null;v3.touched=false;foc=null;requestAnimationFrame(()=>{v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.size();v3.fit();tools()})},
  inv(){invDlg()},send(){sendDlg()},shr(){navigator.share({files:[ready2]}).then(()=>dlg.close()).catch(()=>{})},dlf(){dl(ready2)},
  async cpy(b){const v=cur[b.dataset.v];try{await navigator.clipboard.writeText(v)}catch{const x=document.createElement('textarea');x.value=v;dlg.append(x);x.select();document.execCommand('copy');x.remove()}toast(t('copied'))},
- lang(b){cfg.lang=b.dataset.v;Rayon.clear();keep(b,render)},proj(){projDlg()},files(){filesDlg()},set(){setDlg()},ord(){ordDlg()},close(){dlg.close()},
- mode(b){mode=b.dataset.v;keep(b,stage)},all3(){foc=null;zoomBtn();v3.touched=false;v3.fit()},foc(b){v3.onfocus=k=>{foc=k.replace(/^HZ1[no]$/,'HZ1');zoomBtn()};v3.focus((v3.i??(b.dataset.v>0?-1:0))+ +b.dataset.v)},
- q(b){st.q=+b.dataset.v;const id=b.id;persist();quiz();strip();side();foc=null;zoomBtn();$('#li').scrollTop=0;$('.ix [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});const n=$('#'+id);(n&&!n.disabled?n:$('.ix [aria-current]'))?.focus({preventScroll:true})},
- pick(b){const o=$('.op').scrollLeft,y=$('#li').scrollTop;st.sel[CATS[st.q-1].id]=b.dataset.v;keep(b,render);if(b.dataset.v&&v3&&mode=='3d')v3.arrive(b.dataset.v+(b.dataset.v=='HZ1'?cfg.hz:''));$('.op').scrollLeft=o;$('#li').scrollTop=y},
- av(b){const d=+b.dataset.v;st.total=!st.total&&d>0?Math.max(1,sum()):Math.min(MAX,Math.max(0,st.total+d));st.len=1;persist();keep(b,()=>{stage();strip();if(!st.q)quiz();side()})},
- act(b){Object.assign(st.sel,acts[b.dataset.v]);render()},fix(){const s=solve(st.total,st.sel);if(s)st.sel=s;render()},
+ lang(b){cfg.lang=b.dataset.v;Rayon.clear();keep(b,render)},set(){setDlg()},close(){dlg.close()},
  view(b){view(b.dataset.v)},vt(b){vt=b.dataset.v;const h=vh;view(vk);if(h)hit(h,'plan')},z(b){vz=Math.min(3.5,Math.max(.35,vz*(b.dataset.v>0?1.3:1/1.3)));draw()},hit(b){hit(+b.dataset.v,'list')},
- mv(b){const ch=chosen(),i=ch.indexOf(b.dataset.v);swapIn(st.order,st.order.indexOf(b.dataset.v),st.order.indexOf(ch[i+ +b.dataset.d]));ordDlg();render()},
- pr(b){const i=cfg.prio.indexOf(b.dataset.v),y=dlg.scrollTop;swapIn(cfg.prio,i,i+ +b.dataset.d);setDlg();dlg.scrollTop=y;render()},prr(){cfg.prio=[...IDS];setDlg();render()},
- save(){const l=store.get(K+'files',[]).filter(f=>f.k!=st.k);l.unshift(JSON.parse(JSON.stringify(st)));const ok=store.set(K+'files',l);if(dlg.open)filesDlg();toast(t(ok?'saved':'nosave'))},
- new(){st=fresh();home=true;dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get(K+'files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};home=false;dlg.close();render()}},
- del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent=t('del2');return}store.set(K+'files',store.get(K+'files',[]).filter(f=>f.k!=b.dataset.v));filesDlg()},
+ pr(b){const i=cfg.prio.indexOf(b.dataset.v),y=dlg.scrollTop;swapIn(cfg.prio,i,i+ +b.dataset.d);setDlg();dlg.scrollTop=y;persist()},prr(){cfg.prio=[...IDS];setDlg();persist()},
+ new(){st=fresh();hist=[];foc=null;home=false;if(dlg.open)dlg.close();if(v3)v3.len=0;render()},open(b){const f=store.get(K+'files',[]).find(f=>f.k==b.dataset.v);if(f){unsolo();st={...fresh(),...f,s:3};hist=[];foc=null;home=false;dlg.close();render()}},
+ del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent=t('del2');return}const k=b.dataset.v;if(k==st.k){st=fresh();hist=[];home=true;render()}store.set(K+'files',store.get(K+'files',[]).filter(f=>f.k!=k));menuDlg()},
  csv(){saveFile(fname('.csv'),new Blob([csvText()],{type:'text/csv'}))},async pdf(b){for(const i of chosen())await Photos.of(mod(st.sel[i]));Rayon.clear();saveFile(fname(b.dataset.v=='1'?' dossier.pdf':'.pdf'),makePDF(b.dataset.v=='1').output('blob'))},
- mail(){small(t('mail'),`<textarea id="mx" rows="17" aria-label="${t('mail')}"></textarea><button class="bt p" data-a="copy">${t('copy')}</button>`);$('#mx').value=mailText()},
+ mail(){const m=mailText();small(t('mail'),`<p class="mu">${t('mailn')}</p><textarea id="mx" rows="15" aria-label="${t('mail')}"></textarea><a class="bt p" href="${esc(mailto('',t('mailsub')+(st.client?', '+st.client:''),m))}" target="_top">${t('openmail')}</a><button class="bt" data-a="copy">${t('copy')}</button>`);$('#mx').value=m},
  async copy(){const x=$('#mx');try{await navigator.clipboard.writeText(x.value)}catch{x.select();document.execCommand('copy')}toast(t('copied'))}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)return X[b.dataset.a](b);if(e.target==dlg)return dlg.close();const i=e.target.closest('#dp [data-i]');if(i)return hit(+i.dataset.i,'plan');
  if(e.target.matches('#dp canvas')){const r=e.target.getBoundingClientRect(),m=mod(vk),x=(e.clientX-r.left)/r.width*40*m.n,y=(e.clientY-r.top)/r.height*(Rayon.TOP+m.h+3)-Rayon.TOP,q=m.i.find(i=>x>=i[1]&&x<i[1]+i[3]&&y>=i[2]&&y<i[2]+i[4]);if(q)hit(q[0],'plan')}});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st[k]=e.target.value;persist();if(!home)head()}if(e.target.id=='vs')list(e.target.value);const v=/^v-([mnel])$/.exec(e.target.id);if(v){inv[v[1]]=e.target.value.trim();if(v[1]=='m'&&isMail(inv.m)){cfg.mail=inv.m;persist()}invOut()}if(k&&$('#ob')&&INV)sendOut()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){X.quit();if(!dlg.open)unsolo()}});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)X.quit()});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st[k]=e.target.value;persist()}if(e.target.id=='vs')list(e.target.value);if(e.target.id=='fs')findList(e.target.value);const v=/^v-([mnel])$/.exec(e.target.id);if(v){inv[v[1]]=e.target.value.trim();if(v[1]=='m'&&isMail(inv.m)){cfg.mail=inv.m;persist()}if($('#ob'))invOut()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){X.quit();if(!dlg.open&&so)so.i?X.sm({dataset:{v:so.u}}):X.unsolo()}});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)X.quit()});
 addEventListener('hashchange',()=>{const h=readHash();if(h&&!(INV&&h.t=='c'&&location.hash==st.inv))location.reload()});
-document.addEventListener('change',e=>{if(e.target.id=='hz'){cfg.hz=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id=='hz'){cfg.hz=e.target.value;if(home)persist();else render()}});
 {const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=1816;c.height=200;c.getContext('2d').drawImage(i,0,0,1816,200);logoPng=c.toDataURL('image/png')};i.src='data:image/svg+xml;base64,'+btoa(LOGO.replace('<svg ','<svg width="1816" height="200" '))}
-window.KR={solve,advise,sum,met,CATS,get st(){return st},set st(v){st=v},cfg,render,makePDF,csvText,mailText,tips,get v3(){return v3}};
-const start=()=>{try{v3=new Vue3D($('#v3'),touch3)}catch(e){mode='f'}render();if(got)toast(t('got'))};
+window.KR={solve,compose,advise,sum,met,CATS,get st(){return st},set st(v){st=v},cfg,render,makePDF,csvText,mailText,tips,get v3(){return v3}};
+const start=()=>{try{v3=new Vue3D($('#v3'),touch3)}catch(e){mode='f'}if(got)home=false;render();if(got)toast(t('got'))};
 Promise.race([Promise.all(['400','500','600'].map(w=>document.fonts.load(w+' 16px "Fira Sans"'))),new Promise(r=>setTimeout(r,1500))]).then(start,start);
 }

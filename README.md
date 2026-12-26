@@ -2,12 +2,17 @@
 
 Outil de composition de rayons sanitaires pour tablette, en français, néerlandais et allemand.
 
-- Questionnaire à choix multiples : le métrage disponible, puis une question par famille. La composition part de 0 m et s'allonge à chaque réponse.
-- L'aperçu du rayonnage se met à jour en perspective ou de face, avec les articles à leur place.
-- Si une longueur disponible est indiquée, l'outil propose les ajustements pour l'atteindre au mètre près.
-- Toucher un article dans la vue 3D ouvre sa fiche. « Présenter » parcourt le rayon en plein écran.
-- « Zoomer » isole un rayon, puis chaque produit.
-- Documents : synthèse PDF, dossier complet avec plans de pose, liste CSV, texte d'accompagnement.
+Quatre étapes, la vue 3D toujours au-dessus :
+
+1. **Longueur** : on touche une règle graduée de 1 à 23 m.
+2. **Familles** : on coche ce qu'on veut vendre. Le rayon se répartit tout seul sur la longueur (`compose` dans `src/app.js`).
+3. **Rayon** : on change la taille d'une famille, on la déplace ou on la retire. Les autres s'ajustent, sauf celles choisies à la main.
+4. **Terminer** : client, synthèse PDF, dossier complet, liste CSV, e-mail.
+
+- Toucher un rayon en 3D l'ouvre seul, toucher un produit affiche sa photo et sa fiche.
+- « Chercher un produit » couvre tout le catalogue et dit dans quel rayon il se trouve.
+- « Annuler » revient en arrière, « Réinitialiser les rayons » vide tout sauf la longueur et le client.
+- Les projets s'enregistrent automatiquement sur l'appareil.
 
 ## Utiliser
 
@@ -35,13 +40,13 @@ Test du moteur : `node tests/moteur.js`.
 
 ## Questionnaire client
 
-« Envoyer le questionnaire » crée un lien personnel. Le client répond, puis « Envoyer la sélection » prépare un e-mail avec le résumé et un lien de retour, qui rouvre sa composition dans l'outil. Tout est contenu dans les liens : rien n'est stocké sur un serveur. Si l'adresse du site change, modifier `SITE` dans `src/app.js`.
+« Envoyer le questionnaire à un client » crée un lien personnel. Le client répond, puis « Envoyer la sélection » prépare un e-mail avec le résumé et un lien de retour, qui rouvre sa composition dans l'outil. Tout est contenu dans les liens : rien n'est stocké sur un serveur. Si l'adresse du site change, modifier `SITE` dans `src/app.js`.
 
 ## Règles métier
 
 - Les codes de modules (AB1, IN3, MSV1…) ne changent jamais, quelle que soit la langue.
 - Les ensembles (AB2 + AB3, IN6 à IN9…) sont indivisibles.
-- Si une longueur disponible est fixée, la composition doit être de la même longueur pour sortir les documents.
+- Les documents sortent si la composition ne dépasse pas la longueur disponible. S'il reste de la place, l'outil le signale.
 - Les illustrations, les emballages et les profondeurs sont indicatifs. Les positions et largeurs viennent des plans.
 - L'ordre de priorité des suggestions est provisoire : il ne repose pas sur des chiffres de vente. Il se change dans « Réglages ».
 
