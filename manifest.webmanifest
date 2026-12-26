@@ -1,11 +1,11 @@
 {
- "name": "Configurateur de rayons",
- "short_name": "Rayons",
+ "name": "Kirchhoff | Planification de rayon",
+ "short_name": "Kirchhoff",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#ffffff",
- "theme_color": "#c40018",
+ "theme_color": "#ffffff",
  "lang": "fr",
  "icons": [
   {

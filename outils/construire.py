@@ -2,13 +2,20 @@ import json,os
 p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');r=lambda f:open(p+'/'+f,encoding='utf8').read()
 d=json.load(open(p+'/src/data.json',encoding='utf8'))
 J=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-head='''<title>Configurateur de rayons</title>
-<meta name="claude:search" content="Configurateur de rayons de plomberie pour tablette, en français, néerlandais et allemand. On indique les mètres disponibles, on choisit famille par famille, l'outil équilibre le métrage, dessine chaque rayon à l'échelle avec ses articles et produit un PDF. Aussi : planogramme, schappenplan, Regalplaner.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
-'''
-body='<style>\n'+r('src/style.css')+'</style>\n<header><div class="in" id="hd"></div></header><nav aria-label="Étapes"><div class="in" id="nv"></div></nav><main></main><div class="meter" id="mt"></div><dialog></dialog><div id="toast" role="status" hidden></div>\n<script>'+r('vendor/jspdf.umd.min.js')+'</script>\n<script>const DATA='+J+';</script>\n<script>'+r('src/i18n.js')+'</script>\n<script>'+r('src/app.js')+'</script>\n'
-open(p+'/index.html','w',encoding='utf8').write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png"><link rel="icon" href="icone-192.png"><style>[hidden]{display:none!important}</style>\n'+head+'</head><body>'+body+"<script>if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>"+'</body></html>')
+import base64,re
+b64=lambda f:base64.b64encode(open(p+'/'+f,'rb').read()).decode()
+fonts=''.join('@font-face{font-family:"Fira Sans";font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2")}\n'%(w,b64('polices/fira-sans-latin-%s-normal.woff2'%w)) for w in(400,500,600))
+logo=re.sub(r'\s+',' ',r('src/logo.svg')).replace('<svg ','<svg role="img" aria-label="Kirchhoff" ')
+S=lambda s:'<script>'+s+'</script>\n'
+corps='<style>\n'+fonts+r('src/style.css')+"""</style>
+<div id="app"><header class="g" id="hd"></header>
+<section class="st"><div id="v3"></div><div id="vf" hidden></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="emp" id="emp"></p><p class="ind" id="ind"></p></section>
+<div class="wk"><main class="li" id="li"></main><aside class="sd" id="sd"></aside></div></div>
+<dialog></dialog><div id="toast" role="status" hidden></div>
+"""+S(r('vendor/jspdf.umd.min.js'))+S(r('vendor/three.min.js'))+S('const DATA='+J+',LOGO='+json.dumps(logo)+';')+S('\n'.join(r('src/'+f) for f in('i18n.js','produits.js','rayon.js','vue3d.js')))+S(r('src/app.js'))
+titre='<title>Kirchhoff | Planification de rayon</title>\n'
+if os.environ.get('CORPS'): open(os.environ['CORPS'],'w',encoding='utf8').write(corps)
+open(p+'/index.html','w',encoding='utf8').write('<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+titre+'<meta name="description" content="Planification de rayons sanitaires Kirchhoff"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kirchhoff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png"><link rel="icon" href="icone-192.png">\n<style>[hidden]{display:none!important}</style>\n</head><body>\n'+corps+"<script>if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>\n</body></html>\n")
 print(os.path.getsize(p+'/index.html'))
 import hashlib
 v=hashlib.sha1(open(p+'/index.html','rb').read()).hexdigest()[:10]

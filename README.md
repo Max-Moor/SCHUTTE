@@ -1,11 +1,11 @@
-# Configurateur de rayons
+# Kirchhoff | Planification de rayon
 
-Outil pour tablette qui aide un représentant à composer un rayon de plomberie chez son client, au mètre près. En français, néerlandais et allemand.
+Outil de composition de rayons sanitaires pour tablette, en français, néerlandais et allemand.
 
-1. **Magasin** : mètres disponibles (1 à 23).
-2. **Besoins** : une question par famille.
-3. **Équilibre** : l'outil propose quoi ajouter, retirer ou remplacer jusqu'au compte exact.
-4. **Plan** : rayon à l'échelle, articles à leur place, export PDF, CSV et texte d'e-mail.
+- La composition part de 0 m et s'allonge à chaque famille ajoutée.
+- L'aperçu du rayonnage se met à jour en perspective ou de face, avec les articles à leur place.
+- Si une longueur disponible est indiquée, l'outil propose les ajustements pour l'atteindre au mètre près.
+- Documents : synthèse PDF, dossier complet avec plans de pose, liste CSV, texte d'accompagnement.
 
 ## Utiliser
 
@@ -16,7 +16,9 @@ Ouvrir `index.html` dans un navigateur : tout est dans ce seul fichier. Une fois
 | Fichier | Contenu |
 |---|---|
 | `src/i18n.js` | Textes FR/NL/DE, familles, options |
-| `src/app.js` | Moteur de métrage, dessin, PDF, écrans |
+| `src/app.js` | Calcul du métrage, interface, documents |
+| `src/produits.js` | Illustrations des produits, d'après leur désignation |
+| `src/rayon.js`, `src/vue3d.js` | Rayon vu de face et en perspective |
 | `src/style.css` | Apparence |
 | `src/data.json` | Articles et positions, générés depuis les plans Excel |
 
@@ -30,7 +32,8 @@ Test du moteur : `node tests/moteur.js`.
 
 - Les codes de modules (AB1, IN3, MSV1…) ne changent jamais, quelle que soit la langue.
 - Les ensembles (AB2 + AB3, IN6 à IN9…) sont indivisibles.
-- La somme des modules doit être égale au métrage du magasin.
+- Si une longueur disponible est fixée, la composition doit être de la même longueur pour sortir les documents.
+- Les illustrations, les emballages et les profondeurs sont indicatifs. Les positions et largeurs viennent des plans.
 - L'ordre de priorité des suggestions est provisoire : il ne repose pas sur des chiffres de vente. Il se change dans « Réglages ».
 
 ## À vérifier avec le siège
