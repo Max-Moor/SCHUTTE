@@ -131,6 +131,10 @@ dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(1320px,97vw
 @media(max-width:700px){.ov4{grid-template-columns:1fr 1fr;gap:10px}}
 @media(orientation:landscape) and (min-width:701px) and (max-height:900px){.oc .im{height:84px}.oc .im canvas{height:77px}}
 @media(orientation:landscape) and (min-width:701px){.qh:has(.bkr){padding:8px 0 10px}.qh:has(.bkr) p{display:none}.bkr{margin:0}}
+.vs{position:absolute;z-index:4;left:max(16px,env(safe-area-inset-left,0px));top:82px;width:236px;background:rgba(255,255,255,.95);padding:14px 12px 12px}.vs h3{font-size:16px;margin:0 0 10px}.vs>div{display:grid;gap:8px}.vs button{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;min-height:88px;padding:6px 8px;background:#f0f0ee}.vs [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2.5px var(--ink)}.vs canvas{width:78px;height:76px;object-fit:contain}.vs b{display:flex;gap:8px;align-items:baseline;font-size:18px;font-weight:600}.vs em{font-style:normal;font-size:14px;color:var(--red)}.vs small{display:block;font-size:13px;line-height:1.25}
+@media(orientation:landscape) and (min-width:801px){.vs~.hn{margin-left:125px}}
+@media(max-height:790px) and (orientation:landscape){.vs button{min-height:72px}.vs canvas{height:60px}}
+@media(max-width:800px),(orientation:portrait){.vs{left:0;right:0;top:auto;bottom:0;width:auto;padding:10px 12px}.vs h3{margin:0 0 6px 4px}.vs>div{display:flex;overflow-x:auto}.vs button{flex:1 0 176px;grid-template-columns:60px minmax(0,1fr)}.vs canvas{width:60px;height:66px}.vs~.hn{bottom:152px}}
 </style>
 <div id="app"><header id="hd"></header>
 <section class="st"><div id="v3"></div><div id="vf" hidden></div><div id="hm"></div><div id="pq"></div><div id="so"></div><div id="zb"></div><div class="ov tl" id="tl"></div><div class="ov tr" id="tr"></div><p class="ind" id="ind"></p></section><nav class="spn" id="sp"></nav>
@@ -741,7 +745,9 @@ const T={
   "qray": "Voici votre rayon",
   "qrayp": "Touchez une famille pour la voir de près. Les flèches changent sa place.",
   "edit": "Modifier",
-  "backr": "Mon rayon"
+  "backr": "Mon rayon",
+  "sizes": "Comparer les tailles",
+  "incur": "Dans votre rayon"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -937,7 +943,9 @@ const T={
   "qray": "Dit is uw schap",
   "qrayp": "Tik op een familie om ze van dichtbij te zien. De pijlen veranderen haar plaats.",
   "edit": "Wijzigen",
-  "backr": "Mijn schap"
+  "backr": "Mijn schap",
+  "sizes": "Maten vergelijken",
+  "incur": "In uw schap"
  },
  "de": {
   "sub": "Regalplanung",
@@ -1133,7 +1141,9 @@ const T={
   "qray": "Das ist Ihr Regal",
   "qrayp": "Gruppe antippen, um sie nah zu sehen. Die Pfeile ändern ihren Platz.",
   "edit": "Ändern",
-  "backr": "Mein Regal"
+  "backr": "Mein Regal",
+  "sizes": "Größen vergleichen",
+  "incur": "In Ihrem Regal"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});
@@ -1605,7 +1615,7 @@ const items=ch=>ch.map(k=>({k:k+(k=='HZ1'?cfg.hz:''),m:mod(k),o:optsOf(k)}));
 function homeView(){mode=v3?'3d':'f';$('#v3').hidden=!v3;$('#vf').hidden=true;for(const x of['#tl','#tr','#ind','#sp','#zb','#pa','#ft'])$(x).innerHTML='';const has=sum()>0;
  $('#hm').innerHTML=`<div class="sh">${langs('h',1)}${LOGO}<h1>${t('htitle')}</h1><p>${t('hsub')}</p>${has?`<button class="bt go" id="go" data-a="resume">${t('resume')}<small>${esc([pname(),sum()+' m'].filter(Boolean).join(', '))}</small></button>${INV?'':`<button class="bt" id="gn" data-a="new">${t('newr')}</button>`}`:`<button class="bt go" id="go" data-a="resume">${t('start')}</button>`}${INV?'':`<div class="hl2"><button class="lk" id="hf" data-a="menu">${t('files')}</button><button class="lk" id="hi" data-a="inv">${t('invite')}</button></div>`}</div>`;
  if(v3){const w=innerWidth,wide=w>800&&w>innerHeight;v3.setPad(wide?Math.max(380,Math.min(460,w*.42)):0);v3.size();v3.room=0;demo=demo||['IN1_IN2','MS1','HZ1','MSV1','KU1','VZ1'];v3.set(items(has?chosen().map(i=>st.sel[i]):demo),A);v3.touched=false;v3.fit(true);if(wide){v3.g.yaw=-.58;v3.g.d*=.8;v3.g.y=1.12}v3.v={...v3.g};v3.base={...v3.g};v3.drift=true;v3.draw()}}
-function stage(){const ch=chosen();if(v3){v3.drift=false;v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.room=st.total}
+function stage(){const ch=chosen();if(v3){v3.drift=false;v3.setPad(0,st.s==1?0:innerWidth<=700?44:52);v3.room=st.total}
  $('#tl').innerHTML=st.s==1?'':`<b>${sum()}<small>m</small></b>${st.total?`<span>/ ${st.total} m</span>`:''}`;
  $('#v3').hidden=mode!='3d';$('#vf').hidden=mode=='3d';tools();
  if(mode=='3d'&&v3)v3.set(items(ch.map(i=>st.sel[i])),A);
@@ -1620,13 +1630,17 @@ function tools(){const z=$('#zb'),n=sum();if(home||so){z.innerHTML='';return}
 function strip(){const ch=st.s==1&&!so?[]:chosen(),n=Math.max(sum(),st.total,1),q=so?catOf(so.k).id:st.s==4||st.s==3?st.f:'';$('#sp').innerHTML=ch.length||(st.total&&st.s>1)?ch.map(i=>`<button data-a="seg" id="g-${i}" data-v="${i}" style="flex:${met(st.sel[i])} 1 0" ${i==q?'aria-current="true"':''} aria-label="${esc(tr(CAT[i].n))}, ${met(st.sel[i])} m"><span>${tr(CAT[i].n)}</span><b>${met(st.sel[i])} m</b></button>`).join('')+(n>sum()?`<i style="flex:${n-sum()} 1 0"><span>${t('free',{n:n-sum()})}</span></i>`:''):''}
 function touch3(h){if(home||app.classList.contains('pres'))return;if(v3.solo){if(h?.i)item(h.i[0]);return}if(!h)return;const k=h.k.replace(/^HZ1[no]$/,'HZ1');st.f=catOf(k).id;if(st.s==4)panel();solo(k)}
 // --- un rayon seul
-async function solo(k,nb){if(!v3){view(k);if(nb)hit(nb,'plan');return}app.classList.remove('prod');so={k,i:0,u:-1};app.classList.add('solo');tools();v3.size();strip();soloUI();await v3.openSolo(k,mod(k),A,optsOf(k));if(so?.k!=k)return;v3.setPad(0,-40);v3.fitSolo(-1);if(nb)setTimeout(()=>so?.k==k&&item(nb),350)}
+async function solo(k,nb){if(!v3){view(k);if(nb)hit(nb,'plan');return}app.classList.remove('prod');so={k,i:0,u:-1};app.classList.add('solo');tools();v3.size();strip();soloUI();await v3.openSolo(k,mod(k),A,optsOf(k));if(so?.k!=k)return;soloPad();v3.fitSolo(-1);if(nb)setTimeout(()=>so?.k==k&&item(nb),350)}
+// autres tailles de la même famille, à comparer sans quitter le zoom
+const wideS=()=>innerWidth>innerHeight&&innerWidth>800;
+const soloPad=()=>{const n=catOf(so.k).o.length>1;v3.setPad(n&&wideS()?250:0,n&&!wideS()?80:-40)};
+function variants(k){const c=catOf(k),cur=st.sel[c.id];if(c.o.length<2)return'';return`<div class="vs" role="group" aria-label="${t('sizes')}"><h3>${t('sizes')}</h3><div>${c.o.map(x=>{const d=cur?met(x[0])-met(cur):0;return`<button id="vz-${x[0]}" data-a="solo" data-v="${x[0]}" aria-pressed="${x[0]==k}"><canvas data-k="${x[0]}"></canvas><span><b>${met(x[0])} m${d?`<em>${d>0?'+':'−'}${Math.abs(d)} m</em>`:''}</b><small>${x[0]==cur?t('incur'):tr(x[1])}</small></span></button>`}).join('')}</div></div>`}
 function soloUI(){const{k,i,u}=so,m=mod(k),nr=i&&m.p[i-1],a=nr&&A[nr],z=i&&m.i.find(q=>q[0]==i),n=z?m.i.filter(q=>q[0]==i).length:0,id=catOf(k).id;
  $('#so').innerHTML=`<div class="sb"><button class="bk" data-a="${i?'sm':'unsolo'}" data-v="${u}" id="sx">${ic(IC.back,22)}<span>${t(i?'backs':'backw')}</span></button><h2>${tr(catOf(k).n)}<small>${met(k)} m, ${optName(k)}</small></h2>${M[k].n>1&&!i?`<div class="sg2" role="group"><button data-a="sm" data-v="-1" aria-pressed="${u<0}">${t('whole')}</button>${M[k].c.map((c,j)=>`<button data-a="sm" data-v="${j}" aria-pressed="${u==j}">${c}</button>`).join('')}</div>`:''}<button class="pl" data-a="splan">${t('plist')}</button>${st.sel[id]!=k?`<button class="pl p" id="so-ok" data-a="take" data-v="${k}">${t('take')}</button>`:''}</div>
- ${a?`<aside class="pc"><canvas width="640" height="520"></canvas><div class="pt">${Photos.has(nr)?'':`<p class="il">${t('illu')}</p>`}<h3>${esc(a.d)}</h3><dl><div><dt>${t('nr')}</dt><dd>${esc(nr)}</dd></div><div><dt>${t('ean')}</dt><dd>${a.e||t('noean')}</dd></div><div><dt>${t('grp')}</dt><dd>${esc(grp(a.g))}</dd></div><div><dt>${t('code')}</dt><dd>${M[k].c[Math.min(M[k].n-1,Math.floor(z[1]/40))]}, ${t('pos').toLowerCase()} ${i}</dd></div><div><dt>${t('facing')}</dt><dd>${(Math.round(z[3]*(m.w||40*m.n)/(40*m.n))*2.5).toLocaleString(cfg.lang)} cm${n>1?' × '+n:''}</dd></div></dl></div><div class="pn"><button class="bt" id="pp" data-a="sp" data-v="-1" aria-label="${t('prevp')}">${ic(IC.back,18)}<span>${t('prevs')}</span></button><button class="bt" id="pn" data-a="sp" data-v="1" aria-label="${t('nextp')}"><span>${t('nexts')}</span>${ic(IC.next,18)}</button></div></aside>`:`<p class="hn">${t('hint')}</p>`}`;
+ ${a?`<aside class="pc"><canvas width="640" height="520"></canvas><div class="pt">${Photos.has(nr)?'':`<p class="il">${t('illu')}</p>`}<h3>${esc(a.d)}</h3><dl><div><dt>${t('nr')}</dt><dd>${esc(nr)}</dd></div><div><dt>${t('ean')}</dt><dd>${a.e||t('noean')}</dd></div><div><dt>${t('grp')}</dt><dd>${esc(grp(a.g))}</dd></div><div><dt>${t('code')}</dt><dd>${M[k].c[Math.min(M[k].n-1,Math.floor(z[1]/40))]}, ${t('pos').toLowerCase()} ${i}</dd></div><div><dt>${t('facing')}</dt><dd>${(Math.round(z[3]*(m.w||40*m.n)/(40*m.n))*2.5).toLocaleString(cfg.lang)} cm${n>1?' × '+n:''}</dd></div></dl></div><div class="pn"><button class="bt" id="pp" data-a="sp" data-v="-1" aria-label="${t('prevp')}">${ic(IC.back,18)}<span>${t('prevs')}</span></button><button class="bt" id="pn" data-a="sp" data-v="1" aria-label="${t('nextp')}"><span>${t('nexts')}</span>${ic(IC.next,18)}</button></div></aside>`:`${variants(k)}<p class="hn">${t('hint')}</p>`}`;if(!a){const e=$('#so .vs');if(e){shots(e);const q=e.querySelector('[aria-pressed=true]'),z=q.parentNode;z.scrollLeft=q.offsetLeft-z.offsetLeft-40}}
  if(a)Produits.icon($('#so canvas').getContext('2d'),a.d,a.g,40,24,560,472,nr)}
 function item(nb){so.i=nb;const m=mod(so.k),z=m.i.find(q=>q[0]==nb);if(M[so.k].n>1&&so.u>=0)so.u=Math.min(M[so.k].n-1,Math.floor(z[1]/40));const id=document.activeElement?.id;soloUI();app.classList.add('prod');v3.size();v3.setPad(0,innerWidth>innerHeight&&innerWidth>800?-40:-60);v3.near(nb);if(/^p[pn]$/.test(id))$('#'+id)?.focus()}
-function unsolo(){if(!so)return;so=null;$('#so').innerHTML='';app.classList.remove('solo','prod');foc=null;v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.closeSolo();v3.size();v3.fit(true);strip();tools()}
+function unsolo(){if(!so)return;so=null;$('#so').innerHTML='';app.classList.remove('solo','prod');foc=null;v3.setPad(0,st.s==1?0:innerWidth<=700?44:52);v3.closeSolo();v3.size();v3.fit(true);strip();tools()}
 // vignettes en perspective
 const thumbs=new Map();let tq=[],tt;function shoot(){clearTimeout(tt);const c=tq.shift();if(!c)return;if(c.isConnected&&!thumbs.has(c.dataset.k+cfg.lang+cfg.hz)&&!c.rd){Photos.of(mod(c.dataset.k)).then(()=>{c.rd=1;tq.unshift(c);clearTimeout(tt);tt=setTimeout(shoot,0)});return}if(c.isConnected){const k=c.dataset.k,q=k+cfg.lang+cfg.hz;let im=thumbs.get(q);if(!im){const H=260,W=Math.round(H*(.74+.42*(M[k].n-1)));im=v3.thumb(k,mod(k),A,optsOf(k),W,H);thumbs.set(q,im)}c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.classList.add('in')}tt=setTimeout(shoot,20)}
 const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |De |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
@@ -1782,13 +1796,13 @@ const X={
  fix(){snap();const id=st.f,c=compose(st.total,picked(),st.man[id]?{[id]:st.sel[id]}:{});let s=sum(c)==st.total?c:solve(st.total,st.sel);if(s){st.man={};st.sel=Object.fromEntries(IDS.map(i=>[i,s[i]||'']))}foc=null;render()},
  raz(){snap();Object.assign(st,{sel:{},order:[...IDS],man:{},f:'',s:st.len?2:1});ed='';foc=null;if(v3)v3.touched=false;render();toast(t('razd'));$('#un')?.focus({preventScroll:true})},
  undo(b){const h=hist.pop();if(!h)return;const s=st.s,z=!sum();Object.assign(st,JSON.parse(h));if(!z)st.s=s;foc=null;keep(b,render)},
- solo(b){if(dlg.open)dlg.close();st.f=st.sel[catOf(b.dataset.v).id]?catOf(b.dataset.v).id:st.f;solo(b.dataset.v,+b.dataset.i||0)},unsolo(){unsolo();if(st.s==4)panel()},
- sm(b){app.classList.remove('prod');v3.size();so.i=0;so.u=+b.dataset.v;soloUI();v3.clearPatch();v3.hi(null);v3.setPad(0,-40);v3.fitSolo(so.u)},
+ solo(b){if(dlg.open)dlg.close();st.f=st.sel[catOf(b.dataset.v).id]?catOf(b.dataset.v).id:st.f;const id=b.id;solo(b.dataset.v,+b.dataset.i||0);if(/^vz-/.test(id))$('#'+id)?.focus({preventScroll:true})},unsolo(){unsolo();if(st.s==4)panel()},
+ sm(b){app.classList.remove('prod');v3.size();so.i=0;so.u=+b.dataset.v;soloUI();v3.clearPatch();v3.hi(null);soloPad();v3.fitSolo(so.u)},
  sp(b){const m=mod(so.k),L=m.i.filter(q=>m.p[q[0]-1]).map(q=>q[0]).filter((x,i,a)=>a.indexOf(x)==i).sort((a,b)=>a-b);item(L[(L.indexOf(so.i)+ +b.dataset.v+L.length)%L.length])},
  splan(){const k=so.k,i=so.i;view(k);if(i){hit(i,'plan');hit(i,'list')}},
  all3(){foc=null;tools();v3.touched=false;v3.fit()},find(){findDlg()},menu(){menuDlg()},
  pres(){const a=app;$('#zb').innerHTML='';a.classList.add('pres');v3.hi(null);$('#pq').innerHTML=`<div>${LOGO}<p><b>${esc(pname()||t('sub'))}</b>${sum()} m</p></div><button class="x" id="qp" data-a="quit" aria-label="${t('quit')}">×</button>`;document.documentElement.requestFullscreen?.().catch(()=>{});setTimeout(()=>{v3.setPad(0);v3.size();v3.present();v3.draw()},350);$('#qp').focus()},
- quit(){if(!app.classList.contains('pres'))return;app.classList.remove('pres');$('#pq').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v3.tour=null;v3.touched=false;foc=null;requestAnimationFrame(()=>{v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.size();v3.fit();tools()})},
+ quit(){if(!app.classList.contains('pres'))return;app.classList.remove('pres');$('#pq').innerHTML='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});v3.tour=null;v3.touched=false;foc=null;requestAnimationFrame(()=>{v3.setPad(0,st.s==1?0:innerWidth<=700?44:52);v3.size();v3.fit();tools()})},
  inv(){invDlg()},send(){sendDlg()},shr(){navigator.share({files:[ready2]}).then(()=>dlg.close()).catch(()=>{})},dlf(){dl(ready2)},
  async cpy(b){const v=cur[b.dataset.v];try{await navigator.clipboard.writeText(v)}catch{const x=document.createElement('textarea');x.value=v;dlg.append(x);x.select();document.execCommand('copy');x.remove()}toast(t('copied'))},
  lang(b){cfg.lang=b.dataset.v;Rayon.clear();keep(b,render)},set(){setDlg()},close(){dlg.close()},

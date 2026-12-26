@@ -11,6 +11,7 @@ Cinq étapes, la vue 3D toujours au-dessus :
 5. **Terminer** : client, synthèse PDF, dossier complet, liste CSV, e-mail.
 
 - Toucher un rayon en 3D l'ouvre seul, toucher un produit affiche sa photo et sa fiche.
+- Dans le zoom, « Comparer les tailles » montre les autres versions de la famille, plus petites ou plus grandes.
 - « Chercher un produit » couvre tout le catalogue et dit dans quel rayon il se trouve.
 - « Annuler » revient en arrière, « Réinitialiser les rayons » vide tout sauf la longueur et le client.
 - Les projets s'enregistrent automatiquement sur l'appareil.

@@ -194,7 +194,9 @@ const T={
   "qray": "Voici votre rayon",
   "qrayp": "Touchez une famille pour la voir de près. Les flèches changent sa place.",
   "edit": "Modifier",
-  "backr": "Mon rayon"
+  "backr": "Mon rayon",
+  "sizes": "Comparer les tailles",
+  "incur": "Dans votre rayon"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -390,7 +392,9 @@ const T={
   "qray": "Dit is uw schap",
   "qrayp": "Tik op een familie om ze van dichtbij te zien. De pijlen veranderen haar plaats.",
   "edit": "Wijzigen",
-  "backr": "Mijn schap"
+  "backr": "Mijn schap",
+  "sizes": "Maten vergelijken",
+  "incur": "In uw schap"
  },
  "de": {
   "sub": "Regalplanung",
@@ -586,7 +590,9 @@ const T={
   "qray": "Das ist Ihr Regal",
   "qrayp": "Gruppe antippen, um sie nah zu sehen. Die Pfeile ändern ihren Platz.",
   "edit": "Ändern",
-  "backr": "Mein Regal"
+  "backr": "Mein Regal",
+  "sizes": "Größen vergleichen",
+  "incur": "In Ihrem Regal"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});
