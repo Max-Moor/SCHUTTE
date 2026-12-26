@@ -6,7 +6,8 @@ const isShelf=f=>f[2]>=18&&f[3]<=4&&/^(D9|DB|BF|A6|F2)/.test(f[4]);
 function norm(m){if(m.ok)return;m.ok=1;const by={};for(const f of m.f)if(f[3]==2&&f[4]=='D9D9D9'&&f[2]<18){const q=f[1]+'|'+Math.floor(f[0]/40);(by[q]=by[q]||[]).push(f)}
  for(const q in by)if(by[q].reduce((a,f)=>a+f[2],0)>=28){const[y,u]=q.split('|').map(Number);m.f=m.f.filter(f=>!by[q].includes(f));m.f.push([u*40,y,40,2,'D9D9D9'])}}
 function onShelf(m,i){if(i[5])return true;const b=i[2]+i[4];return m.f.some(f=>isShelf(f)&&f[1]>=b-1&&f[1]<=b+2&&f[0]<i[1]+i[3]&&f[0]+f[2]>i[1])}
-function type(m,i,a){const s=Produits.kind(a.d,a.g).s;if(i[5]==1)return'tray';if(s=='rods'||s=='roll'||s=='cistern'||i[5]==2)return'bare';return'bag'}
+// « lie » : produit couché sur toute sa longueur ; « pipe » : long tube debout
+function type(m,i,a){const s=Produits.kind(a.d,a.g).s;if(i[5]==1)return'tray';if(i[3]>=12&&i[3]>=3*i[4]&&/^(rods|rod|spring)$/.test(s))return'lie';if(i[4]>=20&&/Rohrdoppelnippel/.test(a.d))return'pipe';if(s=='rods'||s=='roll'||s=='cistern'||i[5]==2)return'bare';return'bag'}
 const cache=new Map();
 function front(k,m,A,p,o){ // o:{title,color,lab}
  const key=k+'|'+p+o.title+(o.v||'');if(cache.has(key))return cache.get(key);norm(m);
@@ -17,17 +18,21 @@ function front(k,m,A,p,o){ // o:{title,color,lab}
  // bandeau de famille
  c.fillStyle='#1d1d1b';c.fillRect(0,1,W,TOP-2);c.fillStyle='#c40018';c.fillRect(0,TOP-1.4,W,.5);c.fillStyle='#fff';c.textBaseline='middle';c.font='600 3.1px "Fira Sans",Arial,sans-serif';c.fillText(o.title,1.6,3.75,W-3);
  c.save();c.translate(0,TOP);
+ const grid=[],named=f=>m.t.some(t=>t[3]&&t[2]<4&&t[1]>=f[0]-.1&&t[1]<f[0]+f[2]&&t[2]>=f[1]&&t[2]<f[1]+f[3]);
  for(const f of m.f){if(f[1]>=m.h+1||f[1]<0)continue;const h=Math.min(f[3],m.h+1-f[1]);
+  if(f[4]=='GRID'){grid.push(f);continue}
   if(isShelf(f)){const g=c.createLinearGradient(0,f[1],0,f[1]+h);g.addColorStop(0,'#fbfbfa');g.addColorStop(.2,'#eceded');g.addColorStop(.8,'#d3d5d5');g.addColorStop(1,'#a9adae');c.fillStyle=g;c.fillRect(f[0],f[1],f[2],h);c.fillStyle='rgba(20,25,28,.28)';c.fillRect(f[0],f[1]+h,f[2],.35)}
   else if(/^(D9|DB|F2|F8|BF)/.test(f[4])){if(f[2]<=4&&f[3]>4){const g=c.createLinearGradient(f[0],0,f[0]+f[2],0);g.addColorStop(0,'#c3c6c6');g.addColorStop(.5,'#e6e7e7');g.addColorStop(1,'#b7bbbb');c.fillStyle=g;c.fillRect(f[0],f[1],f[2],h)}}
-  else if(/^(7F|80|A6|59)/.test(f[4])){if(h<=3){c.fillStyle='#8f9698';c.fillRect(f[0],f[1]+h*.35,f[2],h*.28);c.fillStyle='#d9dcdc';c.fillRect(f[0],f[1]+h*.35,f[2],h*.1)}else if(f[4]!='595959'){c.fillStyle='#a3a9ab';c.fillRect(f[0],f[1],f[2],h)}}
+  else if(/^(7F|80|A6|59)/.test(f[4])){if(named(f)){c.fillStyle='#7f8587';c.fillRect(f[0],f[1]+.1,f[2],h-.2)}else if(h<=3){c.fillStyle='#8f9698';c.fillRect(f[0],f[1]+h*.35,f[2],h*.28);c.fillStyle='#d9dcdc';c.fillRect(f[0],f[1]+h*.35,f[2],h*.1)}else if(f[4]!='595959'){c.fillStyle='#a3a9ab';c.fillRect(f[0],f[1],f[2],h)}}
   else{c.fillStyle='#'+f[4];c.fillRect(f[0],f[1]+.1,f[2],h-.2)}}
  // ombres portées
  c.save();c.shadowColor='rgba(20,25,28,.45)';c.shadowBlur=.9*p;c.shadowOffsetY=.45*p;c.shadowOffsetX=.25*p;c.fillStyle='#ccc';for(const i of m.i)c.fillRect(i[1]+.12,i[2]+.1,i[3]-.24,i[4]-.2);c.restore();
  for(const i of m.i){const nr=m.p[i[0]-1],a=A[nr];if(!a)continue;const s=10;c.save();c.scale(1/s,1/s);Produits.pack(c,type(m,i,a),a,nr,(i[1]+.1)*s,(i[2]+.08)*s,(i[3]-.2)*s,(i[4]-.16)*s);c.restore()}
+ // paniers grillagés, devant les rouleaux
+ for(const f of grid){c.fillStyle='rgba(233,235,234,.75)';c.fillRect(f[0],f[1],f[2],f[3]);c.fillStyle='#7d8486';for(let x=0;x<=f[2];x+=1)c.fillRect(f[0]+x-.07,f[1],.14,f[3]);for(let y=0;y<=f[3];y+=1)c.fillRect(f[0],f[1]+y-.07-(y==f[3]?.1:0),f[2],.16)}
  // porte-étiquettes
  for(const f of m.f)if(isShelf(f)&&f[3]<=4&&!m.t.some(t=>t[2]==f[1]&&t[1]>=f[0]&&t[1]<f[0]+f[2]))for(const i of m.i){const b=i[2]+i[4];if(f[1]>=b-1&&f[1]<=b+1&&f[0]<=i[1]&&f[0]+f[2]>i[1]){const w=Math.min(3,i[3]*.7),x=i[1]+(i[3]-w)/2;c.fillStyle='#fff';c.fillRect(x,f[1]+.35,w,1.25);c.fillStyle='#1d1d1b';c.fillRect(x+.2,f[1]+.6,w*.5,.22);c.fillRect(x+.2,f[1]+1,w*.3,.18);c.fillStyle='#c40018';c.fillRect(x+w*.66,f[1]+.55,w*.26,.8)}}
- for(const t of m.t){if(t[0].startsWith('Farbleit')||!t[3]||t[2]>=m.h-1||t[3]<4)continue;const l=o.lab(t[0]),bg=m.f.find(f=>t[1]>=f[0]&&t[1]<f[0]+f[2]&&t[2]>=f[1]&&t[2]<f[1]+f[3])?.[4];c.fillStyle=bg&&/^(2F|54|C5|FF0000|7F|59)/.test(bg)?'#fff':'#1d1d1b';const z=Math.min(1.35,t[3]*1.7/l.length);c.font='600 '+z+'px "Fira Sans",Arial,sans-serif';c.textAlign='center';c.fillText(l,t[1]+t[3]/2,t[2]+t[4]/2+.05)}
+ for(const t of m.t){if(t[0].startsWith('Farbleit')||!t[3]||t[2]>=m.h-1||t[3]<3)continue;const l=o.lab(t[0]),bg=m.f.find(f=>t[1]>=f[0]&&t[1]<f[0]+f[2]&&t[2]>=f[1]&&t[2]<f[1]+f[3])?.[4];c.fillStyle=bg&&/^(2F|54|C5|FF0000|7F|59)/.test(bg)?'#fff':'#1d1d1b';const z=Math.min(1.35,t[3]*1.7/l.length);c.font='600 '+z+'px "Fira Sans",Arial,sans-serif';c.textAlign='center';c.fillText(l,t[1]+t[3]/2,t[2]+t[4]/2+.05)}
  c.textAlign='left';
  // montants et socle
  c.fillStyle='#4a4f52';c.fillRect(0,0,.6,m.h);c.fillRect(W-.6,0,.6,m.h);for(let u=1;u<m.n;u++){c.fillStyle='rgba(74,79,82,.55)';c.fillRect(u*40-.12,0,.24,m.h)}

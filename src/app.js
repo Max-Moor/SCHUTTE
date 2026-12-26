@@ -83,13 +83,13 @@ function tips(){const s=st.sel,r=[],cu=s.KU||s.KP,ms=s.MSV,alt=k=>({txt:'',ch:{R
 const tint=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f+255*(1-f)).toString(16).padStart(2,'0')).join('');
 function prims(k,col,det){const m=mod(k),P=[],W=40*m.n;
  P.push(['r',0,-1,W,m.h+2,'#f3f6f7']);
- for(const f of m.f)if(f[1]<m.h+1)P.push(['r',f[0],f[1],f[2],Math.min(f[3],m.h+1-f[1]),'#'+(f[4]=='F8CBAD'?'F6DCC9':f[4]=='7F7F7F'?'8B979E':f[4])]);
+ for(const f of m.f)if(f[1]<m.h+1)P.push(['r',f[0],f[1],f[2],Math.min(f[3],m.h+1-f[1]),'#'+(f[4]=='F8CBAD'?'F6DCC9':f[4]=='7F7F7F'?'8B979E':f[4]=='GRID'?'C5CCD0':f[4])]);
  for(let u=1;u<m.n;u++)P.push(['r',u*40-.2,-1,.4,m.h+2,col]);
  const ti=tint(col,.13);for(const i of m.i)P.push(['i',i[1],i[2],i[3],i[4],i[5]==1?'#fbe3d3':i[5]==2?'#5a666d':ti,i[0],i[5]==2?'#ffffff':'#12191d']);
  if(det)for(const x of m.t){if(x[0].startsWith('Farbleit')||x[2]>=m.h-1)continue;const bg=m.f.find(f=>x[1]>=f[0]&&x[1]<f[0]+f[2]&&x[2]>=f[1]&&x[2]<f[1]+f[3])?.[4],dk=bg&&/^(2F5597|548235|C55A11|FF0000|595959|7F7F7F)/.test(bg);
   P.push(['t',x[1]+(x[3]?x[3]/2:.3),x[2]+x[4]/2,x[3]||0,lab(x[0]),dk?'#ffffff':'#12191d'])}
- for(const u of[0,m.n])P.push(['r',u*40-(u?.5:0),-1,.5,m.h+2,col]);
- P.push(['r',0,-1.2,W,.7,col],['r',0,m.h+.9,W,.9,col]);
+ for(const u of[0,m.n])P.push(['r',u*40-(u?0:.5),-1,.5,m.h+2,col]);
+ P.push(['r',-.5,-1.2,W+1,.7,col],['r',-.5,m.h+.9,W+1,.9,col]);
  for(let u=0;u<m.n;u++)P.push(['r',u*40+1,m.h+1.8,2,2.2,col],['r',u*40+37,m.h+1.8,2,2.2,col]);
  return P}
 function svg(k,col,det,hit){const m=mod(k),W=40*m.n;let h='';
@@ -97,12 +97,13 @@ function svg(k,col,det,hit){const m=mod(k),W=40*m.n;let h='';
   if(p[0]=='r')h+=`<rect x="${p[1]}" y="${p[2]}" width="${p[3]}" height="${p[4]}" fill="${p[5]}"/>`;
   else if(p[0]=='i'){const nr=m.p[p[6]-1]||'',on=hit===p[6];
    h+=`<g ${det?`data-i="${p[6]}"`:''}><rect x="${p[1]}" y="${p[2]}" width="${p[3]}" height="${p[4]}" fill="${on?'#c40018':p[5]}" stroke="#7b8a92" stroke-width="${det?.1:.25}"/>`;
-   if(det){const c=on?'#fff':p[7],cx=p[1]+p[3]/2;h+=`<text x="${cx}" y="${p[2]+Math.min(1.35,p[4]*.72)}" font-size="1.25" font-weight="700" text-anchor="middle" fill="${c}">${p[6]}</text>`;
+   if(det&&p[4]<2){h+=`<text x="${p[1]+.6}" y="${p[2]+.78}" font-size=".8" font-weight="600" fill="${on?'#fff':p[7]}">${p[6]}   ${esc(nr)}   ${esc(A[nr]?.d||'').slice(0,Math.floor(p[3]/.42)-16)}</text>`}
+   else if(det){const c=on?'#fff':p[7],cx=p[1]+p[3]/2;h+=`<text x="${cx}" y="${p[2]+Math.min(1.35,p[4]*.72)}" font-size="1.25" font-weight="700" text-anchor="middle" fill="${c}">${p[6]}</text>`;
     if(p[4]>=3){const fs=Math.min(.82,p[3]*1.72/Math.max(nr.length,6));h+=`<text x="${cx}" y="${p[2]+2.35}" font-size="${fs.toFixed(2)}" text-anchor="middle" fill="${c}">${esc(nr)}</text>`;
      if(p[4]>=4.5&&p[3]>=4){const mx=Math.floor(p[3]/.36),ln=wrap(A[nr]?.d||'',mx,Math.min(9,Math.floor((p[4]-2.7)/.82)));ln.forEach((l,j)=>h+=`<text x="${cx}" y="${(p[2]+3.35+j*.8).toFixed(2)}" font-size=".68" text-anchor="middle" fill="${c}">${esc(l)}</text>`)}}}
    h+='</g>'}
   else{const fs=p[3]?Math.min(1.5,p[3]*1.75/p[4].length):.85;h+=`<text x="${p[1]}" y="${p[2]+fs*.36}" font-size="${fs.toFixed(2)}" font-weight="700" ${p[3]?'text-anchor="middle"':''} fill="${p[5]}">${esc(p[4])}</text>`}}
- return `<svg viewBox="0 -1.4 ${W} ${m.h+5.6}" ${det?'':'aria-hidden="true"'} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif">${h}</svg>`}
+ return `<svg viewBox="-.5 -1.4 ${W+1} ${m.h+5.6}" ${det?'':'aria-hidden="true"'} font-family="Barlow Semi Condensed,Arial Narrow,sans-serif">${h}</svg>`}
 function wrap(s,mx,n){const o=[];let l='';for(let w of s.split(' ')){while(w.length>mx){if(l){o.push(l);l=''}o.push(w.slice(0,mx-1)+'-');w=w.slice(mx-1)}if((l+' '+w).trim().length>mx){o.push(l);l=w}else l=(l+' '+w).trim()}if(l)o.push(l);if(o.length>n){o.length=Math.max(n,0);if(n)o[n-1]=o[n-1].slice(0,mx-1)+'…'}return o}
 /* ---------- composition automatique ---------- */
 const picked=()=>IDS.filter(i=>st.sel[i]);
@@ -161,7 +162,7 @@ function touch3(h){if(home||app.classList.contains('pres'))return;if(v3.solo){if
 async function solo(k,nb){if(!v3){view(k);if(nb)hit(nb,'plan');return}app.classList.remove('prod');so={k,i:0,u:-1};app.classList.add('solo');tools();v3.size();strip();soloUI();await v3.openSolo(k,mod(k),A,optsOf(k));if(so?.k!=k)return;v3.setPad(0,-40);v3.fitSolo(-1);if(nb)setTimeout(()=>so?.k==k&&item(nb),350)}
 function soloUI(){const{k,i,u}=so,m=mod(k),nr=i&&m.p[i-1],a=nr&&A[nr],z=i&&m.i.find(q=>q[0]==i),n=z?m.i.filter(q=>q[0]==i).length:0,id=catOf(k).id;
  $('#so').innerHTML=`<div class="sb"><button class="bk" data-a="${i?'sm':'unsolo'}" data-v="${u}" id="sx">${ic(IC.back,22)}<span>${t(i?'backs':'backw')}</span></button><h2>${tr(catOf(k).n)}<small>${met(k)} m, ${optName(k)}</small></h2>${M[k].n>1&&!i?`<div class="sg2" role="group"><button data-a="sm" data-v="-1" aria-pressed="${u<0}">${t('whole')}</button>${M[k].c.map((c,j)=>`<button data-a="sm" data-v="${j}" aria-pressed="${u==j}">${c}</button>`).join('')}</div>`:''}<button class="pl" data-a="splan">${t('plist')}</button>${st.sel[id]!=k?`<button class="pl p" id="so-ok" data-a="take" data-v="${k}">${t('take')}</button>`:''}</div>
- ${a?`<aside class="pc"><canvas width="640" height="520"></canvas><div class="pt">${Photos.has(nr)?'':`<p class="il">${t('illu')}</p>`}<h3>${esc(a.d)}</h3><dl><div><dt>${t('nr')}</dt><dd>${esc(nr)}</dd></div><div><dt>${t('ean')}</dt><dd>${a.e||t('noean')}</dd></div><div><dt>${t('grp')}</dt><dd>${esc(grp(a.g))}</dd></div><div><dt>${t('code')}</dt><dd>${M[k].c[Math.min(M[k].n-1,Math.floor(z[1]/40))]}, ${t('pos').toLowerCase()} ${i}</dd></div><div><dt>${t('facing')}</dt><dd>${(z[3]*2.5).toLocaleString(cfg.lang)} cm${n>1?' × '+n:''}</dd></div></dl></div><div class="pn"><button class="bt" id="pp" data-a="sp" data-v="-1" aria-label="${t('prevp')}">${ic(IC.back,18)}<span>${t('prevs')}</span></button><button class="bt" id="pn" data-a="sp" data-v="1" aria-label="${t('nextp')}"><span>${t('nexts')}</span>${ic(IC.next,18)}</button></div></aside>`:`<p class="hn">${t('hint')}</p>`}`;
+ ${a?`<aside class="pc"><canvas width="640" height="520"></canvas><div class="pt">${Photos.has(nr)?'':`<p class="il">${t('illu')}</p>`}<h3>${esc(a.d)}</h3><dl><div><dt>${t('nr')}</dt><dd>${esc(nr)}</dd></div><div><dt>${t('ean')}</dt><dd>${a.e||t('noean')}</dd></div><div><dt>${t('grp')}</dt><dd>${esc(grp(a.g))}</dd></div><div><dt>${t('code')}</dt><dd>${M[k].c[Math.min(M[k].n-1,Math.floor(z[1]/40))]}, ${t('pos').toLowerCase()} ${i}</dd></div><div><dt>${t('facing')}</dt><dd>${(Math.round(z[3]*(m.w||40*m.n)/(40*m.n))*2.5).toLocaleString(cfg.lang)} cm${n>1?' × '+n:''}</dd></div></dl></div><div class="pn"><button class="bt" id="pp" data-a="sp" data-v="-1" aria-label="${t('prevp')}">${ic(IC.back,18)}<span>${t('prevs')}</span></button><button class="bt" id="pn" data-a="sp" data-v="1" aria-label="${t('nextp')}"><span>${t('nexts')}</span>${ic(IC.next,18)}</button></div></aside>`:`<p class="hn">${t('hint')}</p>`}`;
  if(a)Produits.icon($('#so canvas').getContext('2d'),a.d,a.g,40,24,560,472,nr)}
 function item(nb){so.i=nb;const m=mod(so.k),z=m.i.find(q=>q[0]==nb);if(M[so.k].n>1&&so.u>=0)so.u=Math.min(M[so.k].n-1,Math.floor(z[1]/40));const id=document.activeElement?.id;soloUI();app.classList.add('prod');v3.size();v3.setPad(0,innerWidth>innerHeight&&innerWidth>800?-40:-60);v3.near(nb);if(/^p[pn]$/.test(id))$('#'+id)?.focus()}
 function unsolo(){if(!so)return;so=null;$('#so').innerHTML='';app.classList.remove('solo','prod');foc=null;v3.setPad(0,st.s==1?0:innerWidth<=700?-46:52);v3.closeSolo();v3.size();v3.fit(true);strip();tools()}
@@ -257,6 +258,7 @@ const pt=s=>String(s).replace(/[’‘]/g,"'").replace(/[“”„]/g,'"').repla
 function pdfShelf(D,k,x,y,s,det){const col=colOf(k),m=mod(k);D.setLineWidth(det?.1:.04);D.setDrawColor(120,135,143);
  for(const p of prims(k,col,det)){if(p[0]=='r'){D.setFillColor(...hx(p[5]));D.rect(x+p[1]*s,y+(p[2]+1.2)*s,p[3]*s,p[4]*s,'F')}
   else if(p[0]=='i'){D.setFillColor(...hx(p[5]));D.rect(x+p[1]*s,y+(p[2]+1.2)*s,p[3]*s,p[4]*s,'FD');if(!det)continue;D.setTextColor(...hx(p[7]));const cx=x+(p[1]+p[3]/2)*s,nr=pt(m.p[p[6]-1]||''),K=s*2.835;
+   if(p[4]<2){D.setFont('helvetica','bold');D.setFontSize(.72*K);D.text(pt(`${p[6]}   ${nr}   ${(A[m.p[p[6]-1]]?.d||'').slice(0,Math.floor(p[3]/.42)-16)}`),x+(p[1]+.5)*s,y+(p[2]+1.2+.72)*s);continue}
    D.setFont('helvetica','bold');D.setFontSize(1.2*K);D.text(''+p[6],cx,y+(p[2]+1.2+Math.min(1.3,p[4]*.7))*s,{align:'center'});
    if(p[4]>=3){D.setFont('helvetica','normal');D.setFontSize(Math.min(.8,p[3]*1.62/Math.max(nr.length,6))*K);D.text(nr,cx,y+(p[2]+1.2+2.3)*s,{align:'center'});
     if(p[4]>=4.5&&p[3]>=4){D.setFontSize(.58*K);wrap(pt(A[m.p[p[6]-1]]?.d||''),Math.floor(p[3]/.345),Math.min(8,Math.floor((p[4]-2.7)/.75))).forEach((l,j)=>D.text(l,cx,y+(p[2]+1.2+3.15+j*.73)*s,{align:'center'}))}}}

@@ -44,6 +44,7 @@ Test du moteur : `node tests/moteur.js`.
 
 ## Règles métier
 
+- Les positions viennent des plans Excel, y compris les produits couchés (barres PEHD, tige filetée, ressorts) et les paniers grillagés. KU1, KU2, KU3, MSV1 et MSV2 sont dessinés sur 41 ou 42 colonnes dans Excel : ils sont ramenés à 1 m.
 - Les codes de modules (AB1, IN3, MSV1…) ne changent jamais, quelle que soit la langue.
 - Les ensembles (AB2 + AB3, IN6 à IN9…) sont indivisibles.
 - Les documents sortent si la composition ne dépasse pas la longueur disponible. S'il reste de la place, l'outil le signale.
