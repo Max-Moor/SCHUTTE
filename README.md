@@ -28,6 +28,10 @@ Si les plans Excel changent : `pip install openpyxl`, puis `python3 outils/extra
 
 Test du moteur : `node tests/moteur.js`.
 
+## Questionnaire client
+
+« Envoyer le questionnaire » crée un lien personnel. Le client répond, puis « Envoyer la sélection » prépare un e-mail avec le résumé et un lien de retour, qui rouvre sa composition dans l'outil. Tout est contenu dans les liens : rien n'est stocké sur un serveur. Si l'adresse du site change, modifier `SITE` dans `src/app.js`.
+
 ## Règles métier
 
 - Les codes de modules (AB1, IN3, MSV1…) ne changent jamais, quelle que soit la langue.

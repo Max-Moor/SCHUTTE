@@ -6,9 +6,24 @@ const IDS=CATS.map(c=>c.id),CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const fresh=()=>({k:'d'+Date.now(),client:'',city:'',contact:'',date:today(),total:0,sel:{},order:[...IDS],q:0});
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const nl=(navigator.language||'fr').slice(0,2);
-let cfg={lang:T[nl]?nl:'fr',prio:[...IDS],hz:'n',...store.get('kr2-cfg',{})};
-let st={...fresh(),...store.get('kr2-now',{})};
+// Liens : #c=… questionnaire envoyé à un client, #r=… sélection renvoyée
+const SITE='https://max-moor.github.io/SCHUTTE/',base=()=>location.protocol.startsWith('http')&&!window.HOTE?location.origin+location.pathname:SITE;
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=x=>{try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return o&&typeof o=='object'?o:null}catch{return null}};
+const readHash=()=>{const m=/^#([cr])=([\w-]+)$/.exec(location.hash),o=m&&dec(m[2]);return o?{t:m[1],o}:null};
+const txt=(v,n=80)=>typeof v=='string'?v.slice(0,n):'',isMail=v=>/^[^\s@?&,;]+@[^\s@?&,;]+\.[^\s@?&,;]+$/.test(v||'');
+const link0=readHash(),INV=link0?.t=='c'?link0.o:null,K=INV?'kr2c-':'kr2-';
+const packSel=(sel,order)=>[CATS.map(c=>c.id in sel?(sel[c.id]?c.o.findIndex(o=>o[0]==sel[c.id])+1:0):'x').join(''),order.map(i=>IDS.indexOf(i).toString(36)).join('')];
+function unpack(o){const sel={};[...txt(o.s,12)].forEach((v,i)=>{if(v=='x'||!CATS[i])return;const k=CATS[i].o[+v-1];sel[CATS[i].id]=k?k[0]:''});return{sel,order:permut(o.o)}}
+const permut=v=>{const a=[...txt(v,12)].map(x=>IDS[parseInt(x,36)]).filter(Boolean);return a.length==IDS.length&&new Set(a).size==IDS.length?a:[...IDS]};
+let cfg={lang:T[nl]?nl:'fr',prio:[...IDS],hz:'n',...store.get(K+'cfg',{})};
+let st={...fresh(),...store.get(K+'now',{})};
 if(!(st.q>=0&&st.q<=CATS.length))st.q=0;
+if(INV){if(st.inv!=location.hash){st={...fresh(),client:txt(INV.n),city:txt(INV.y),total:Math.min(MAX,Math.max(0,INV.t|0)),inv:location.hash};if(T[INV.l])cfg.lang=INV.l}cfg.prio=permut(INV.p);cfg.hz=INV.h=='o'?'o':'n'}
+function receive(o){ // sélection reçue : devient le projet courant, le précédent est conservé
+ if(Object.values(st.sel).some(Boolean)){const l=store.get(K+'files',[]).filter(f=>f.k!=st.k);l.unshift(st);store.set(K+'files',l)}
+ st={...fresh(),client:txt(o.n),city:txt(o.y),contact:txt(o.k),date:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:today(),total:Math.min(MAX,Math.max(0,o.t|0)),...unpack(o),q:CATS.length};cfg.hz=o.h=='o'?'o':'n';history.replaceState(null,'',location.pathname+location.search)}
+let got=false;if(link0?.t=='r'){receive(link0.o);got=true}
 const t=(k,v={})=>(T[cfg.lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const tr=o=>o[cfg.lang],li=['fr','nl','de'];
 const lab=s=>{s=s.replace('Plastitrenner','Plastiktrenner').replace('Tego - ','Tego ').replace(/(\d)mm/,'$1 mm');return cfg.lang=='de'||!LAB[s]?s:LAB[s][li.indexOf(cfg.lang)]};
@@ -19,7 +34,7 @@ const sum=(s=st.sel)=>IDS.reduce((a,i)=>a+met(s[i]),0);
 const optName=k=>{for(const c of CATS)for(const o of c.o)if(o[0]==k)return tr(o[1])};
 const codes=k=>M[k].c.join(' + ');
 const nart=k=>new Set(mod(k).p.filter(Boolean)).size;
-const persist=()=>{store.set('kr2-now',st);store.set('kr2-cfg',cfg)};
+const persist=()=>{store.set(K+'now',st);store.set(K+'cfg',cfg)};
 /* ---------- moteur ---------- */
 const rank=id=>cfg.prio.indexOf(id);
 function fitRS(sel){ // accorde les tubes aux raccords choisis
@@ -98,7 +113,7 @@ const ready=()=>sum()>0&&(!st.total||sum()==st.total);
 function paint(cv,k,p,hc){const f=frontOf(k,p);let src=f.cv,w=f.cv.width,h=f.H*f.p;if(hc){hc*=Math.min(2,devicePixelRatio||1);while(h/2>hc){const n=document.createElement('canvas');n.width=Math.ceil(w/2);n.height=Math.ceil(h/2);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,n.width,n.height);src=n;w=n.width;h=n.height}const s=hc/h;cv.width=Math.round(w*s);cv.height=Math.round(h*s)}else{cv.width=w;cv.height=h}
  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,cv.width,cv.height)}
 function render(){persist();document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();stage();quiz();side()}
-function head(){$('#hd').innerHTML=LOGO+`<span class="ap">${t('sub')}</span><button id="pj" data-a="proj">${esc(pname())}</button><button class="t" id="bf" data-a="files">${t('files')}</button><button class="t" id="bs" data-a="set">${t('set')}</button><div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(l=>`<button id="l-${l}" data-a="lang" data-v="${l}" aria-pressed="${l==cfg.lang}">${l.toUpperCase()}</button>`).join('')}</div>`}
+function head(){$('#hd').innerHTML=LOGO+`<span class="ap">${t('sub')}</span><button id="pj" data-a="proj">${esc(pname())}</button>${INV?'':`<button class="t" id="bf" data-a="files">${t('files')}</button><button class="t" id="bs" data-a="set">${t('set')}</button>`}<div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(l=>`<button id="l-${l}" data-a="lang" data-v="${l}" aria-pressed="${l==cfg.lang}">${l.toUpperCase()}</button>`).join('')}</div>`}
 function stage(){const ch=chosen();
  $('#tl').innerHTML=`<b>${sum()} m</b>${st.total?`<span>/ ${st.total} m</span>`:''}`;
  $('#tr').innerHTML=`${mode=='3d'&&ch.length?`<button class="ar" id="pv" data-a="foc" data-v="-1" aria-label="${t('prev')}">‹</button><button class="ar" id="nx" data-a="foc" data-v="1" aria-label="${t('nxt')}">›</button><button id="al" data-a="all3">${t('all')}</button>`:''}${v3?`<button id="m3" data-a="mode" data-v="3d" aria-pressed="${mode=='3d'}">${t('v3')}</button>`:''}<button id="mf" data-a="mode" data-v="f" aria-pressed="${mode=='f'}">${t('vf')}</button>`;
@@ -106,11 +121,11 @@ function stage(){const ch=chosen();
  $('#v3').hidden=mode!='3d';$('#vf').hidden=mode=='3d';
  if(mode=='3d'&&v3)v3.set(ch.map(i=>({k:st.sel[i]+(st.sel[i]=='HZ1'?cfg.hz:''),m:mod(st.sel[i]),o:optsOf(st.sel[i])})),A);
  else{$('#vf').innerHTML=`<div>${ch.map(i=>`<button data-a="view" data-v="${st.sel[i]}" aria-label="${esc(tr(CAT[i].n))}"><canvas></canvas><i>${codes(st.sel[i])}</i></button>`).join('')}</div>`;document.querySelectorAll('#vf button').forEach(b=>paint(b.firstChild,b.dataset.v,14,b.clientHeight||300))}}
-const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |Du |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
+const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |De |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
 function quiz(){const N=CATS.length,q=st.q,c=CATS[q],e=$('#li'),nav=`<div class="ix" role="group" aria-label="${t('fams')}">${CATS.map((x,i)=>`<button id="q-${i}" data-a="q" data-v="${i}" class="${x.id in st.sel?'ok':''}" ${i==q?'aria-current="step"':''} aria-label="${i+1}. ${esc(tr(x.n))}">${i+1}</button>`).join('')}<button id="q-${N}" data-a="q" data-v="${N}" class="fin" ${q==N?'aria-current="step"':''}>${t('recap')}</button></div>`;
  if(q==N){e.innerHTML=`<div class="qz g">${nav}<h1>${t('recap')}</h1></div><div class="hd g"><span>${t('fam')}</span><span>${t('opt')}</span><span>${t('code')}</span><span>${t('mt')}</span></div>`+CATS.map((c,i)=>{const k=st.sel[c.id];return`<button class="rw g" id="r-${c.id}" data-a="q" data-v="${i}"><b>${tr(c.n)}</b><span class="o ${k?'':'z'}">${k?optName(k):c.id in st.sel?t('none'):t('todo')}</span><span class="c">${k?(M[k].n>1?M[k].c[0]+' – '+M[k].c.at(-1):M[k].c[0]):''}</span><span class="n ${k?'':'z'}">${met(k)}</span></button>`}).join('')+`<div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${N-1}">${t('back')}</button></div>`;return}
  const k=st.sel[c.id],done=c.id in st.sel;
- e.innerHTML=`<div class="qz g">${nav}<h1 id="qt">${tr(QS[c.id])}</h1><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-labelledby="qt"><div><button class="pk" id="p-0" role="radio" aria-checked="${k===''}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong><i></i>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i>${met(x[0])} m, ${low(tr(x[1]))}</strong></button><div class="rf"><small>${t('refs',{n:nart(x[0])})}</small><button class="dt" id="t-${x[0]}" data-a="view" data-v="${x[0]}">${t('see')}</button></div></div>`).join('')}</div></div>
+ e.innerHTML=`<div class="qz g">${nav}<h1 id="qt">${tr(QS[c.id])}</h1><p>${tr(c.h)}</p><div class="op" role="radiogroup" aria-labelledby="qt"><div><button class="pk" id="p-0" role="radio" aria-checked="${k===''}" data-a="pick" data-v=""><span class="im"><span class="nn">0 m</span></span><strong><i></i>${t('none')}</strong></button></div>${c.o.map(x=>`<div><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i>${met(x[0])} m, ${low(tr(x[1]))}</strong></button><div class="rf"><small>${M[x[0]].c.length>1?M[x[0]].c[0]+' à '.replace('à',cfg.lang=='fr'?'à':cfg.lang=='nl'?'tot':'bis')+M[x[0]].c.at(-1):M[x[0]].c[0]}<br>${t('refs',{n:nart(x[0])})}</small><button class="dt" id="t-${x[0]}" data-a="view" data-v="${x[0]}">${t('see')}</button></div></div>`).join('')}</div></div>
  <div class="ft g"><button class="bt" id="bk" data-a="q" data-v="${q-1}" ${q?'':'disabled'}>${t('back')}</button><button class="bt p" id="fw" data-a="q" data-v="${q+1}" ${done?'':'disabled'}>${t(q==N-1?'recap':'next')}</button></div>`;
  e.querySelectorAll('canvas').forEach(x=>paint(x,x.dataset.k,14,116))}
 let acts=[];const act=x=>acts.push(x)-1;
@@ -119,8 +134,8 @@ function side(){acts=[];const n=sum(),d=st.total?st.total-n:0,ch=chosen(),a=advi
  ${d?`<div><dt>${t(d>0?'rest':'exc')}</dt><dd class="al">${Math.abs(d)} m</dd></div>`:''}<div><dt>${t('mods')}</dt><dd>${ch.reduce((s,i)=>s+M[st.sel[i]].c.length,0)}</dd></div><div><dt>${t('artn')}</dt><dd>${new Set(ch.flatMap(i=>mod(st.sel[i]).p.filter(Boolean))).size.toLocaleString(cfg.lang=='de'?'de-DE':cfg.lang=='nl'?'nl-BE':'fr-BE')}</dd></div></dl>
  ${d?`<button class="bt" id="fx" data-a="fix">${t(d>0?'fix':'adj')}</button>${a.map(x=>`<div class="sg"><span>${esc(x.txt)}</span><button data-a="act" data-v="${act(x.ch)}">${t('apply')}</button></div>`).join('')}`:''}
  ${tp.map(x=>`<div class="sg v"><span>${esc(x.txt)}</span>${x.ch?`<button data-a="act" data-v="${act(x.ch)}">${esc(x.b)}</button>`:''}</div>`).join('')}
- <h2>${t('exports')}</h2>${n&&!ok?`<p class="mu">${t('lock')}</p>`:''}<button class="bt p" id="x1" data-a="pdf" data-v="0" ${ok?'':'disabled'}>${t('pdf')}</button><button class="bt" id="x2" data-a="pdf" data-v="1" ${ok?'':'disabled'}>${t('pdff')}</button><button class="bt" id="x3" data-a="csv" ${ok?'':'disabled'}>${t('csv')}</button><button class="bt" id="x4" data-a="mail" ${ok?'':'disabled'}>${t('mail')}</button>
- ${ch.length>1?`<button class="lk" id="x5" data-a="ord" style="margin-top:8px;display:block">${t('reord')}</button>`:''}<button class="lk" id="x6" data-a="save" style="display:block">${t('save')}</button>`}
+ <h2>${t('exports')}</h2>${n&&!ok?`<p class="mu">${t('lock')}</p>`:''}${INV?`<button class="bt p" id="x0" data-a="send" ${ok?'':'disabled'}>${t('send')}</button>`:''}<button class="bt ${INV?'':'p'}" id="x1" data-a="pdf" data-v="0" ${ok?'':'disabled'}>${t('pdf')}</button><button class="bt" id="x2" data-a="pdf" data-v="1" ${ok?'':'disabled'}>${t('pdff')}</button>${INV?'':`<button class="bt" id="x3" data-a="csv" ${ok?'':'disabled'}>${t('csv')}</button><button class="bt" id="x4" data-a="mail" ${ok?'':'disabled'}>${t('mail')}</button><h2>${t('client')}</h2><button class="bt" id="x7" data-a="inv">${t('invite')}</button>`}
+ ${ch.length>1?`<button class="lk" id="x5" data-a="ord" style="margin-top:8px;display:block">${t('reord')}</button>`:''}${INV?'':`<button class="lk" id="x6" data-a="save" style="display:block">${t('save')}</button>`}`}
 /* ---------- fenêtres ---------- */
 const dhead=(h,x='')=>`<div class="dh"><h3>${h}</h3>${x}<button class="x cl" data-a="close" aria-label="${t('close')}">×</button></div>`;
 function show(){if(!dlg.open)dlg.showModal()}
@@ -137,7 +152,20 @@ function hit(i,from){vh=i;if(vt=='tech'){const p=$('#dp'),x=p.scrollLeft,y=p.scr
  if(from=='plan'&&!$(`.it[data-v="${i}"]`)){$('#vs').value='';list('')}document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.v==i));
  const el=from=='plan'?$(`.it[data-v="${i}"]`):vt=='tech'?$(`#dp [data-i="${i}"]`):$('#dp .hl');el?.scrollIntoView({block:'center',inline:'center'})}
 const projDlg=()=>small(t('proj'),['client','city','contact','date'].map(k=>`<label for="i-${k}">${t(k)}<input id="i-${k}" data-k="${k}" type="${k=='date'?'date':'text'}" value="${esc(st[k])}" autocomplete="off"></label>`).join('')+`<button class="bt p" data-a="close">${t('ok')}</button>`);
-function filesDlg(){const l=store.get('kr2-files',[]);small(t('files'),l.map(f=>`<div class="ln"><span>${esc([f.client,f.city].filter(Boolean).join(', ')||t('noname'))}<small>${sum(f.sel)} m, ${dfmt(f.date)}</small></span><button data-a="open" data-v="${esc(f.k)}">${t('open')}</button><button data-a="del" data-v="${esc(f.k)}">${t('del')}</button></div>`).join('')+`<p class="mu" style="margin-top:12px">${l.length?t('local'):t('nof')}</p><button class="bt" data-a="save">${t('save')}</button><button class="bt" data-a="new">${t('newp')}</button>`)}
+function filesDlg(){const l=store.get(K+'files',[]);small(t('files'),l.map(f=>`<div class="ln"><span>${esc([f.client,f.city].filter(Boolean).join(', ')||t('noname'))}<small>${sum(f.sel)} m, ${dfmt(f.date)}</small></span><button data-a="open" data-v="${esc(f.k)}">${t('open')}</button><button data-a="del" data-v="${esc(f.k)}">${t('del')}</button></div>`).join('')+`<p class="mu" style="margin-top:12px">${l.length?t('local'):t('nof')}</p><button class="bt" data-a="save">${t('save')}</button><button class="bt" data-a="new">${t('newp')}</button>`)}
+/* ---------- échanges avec le client ---------- */
+const fld=(id,k,v,type='text',x='')=>`<label for="${id}">${t(k)}<input id="${id}" type="${type}" value="${esc(v)}" autocomplete="off" ${x}></label>`;
+const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
+const outBox=`<div id="ob"></div>`;
+let inv={};
+function invDlg(){inv={n:'',e:'',l:cfg.lang,t:0,m:cfg.mail||''};small(t('invite'),`<p class="mu">${t('invp')}</p>${fld('v-m','mymail',inv.m,'email')}${fld('v-n','client','')}${fld('v-e','climail','','email')}<label for="v-l">${t('lang')}<select id="v-l"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></select></label>${outBox}`);$('#v-l').value=inv.l;invOut()}
+function invOut(){const g=(k)=>T[inv.l][k],ok=isMail(inv.m);if(!ok){$('#ob').innerHTML=`<p class="mu">${t('needmail')}</p>`;return}
+ const o={l:inv.l,m:inv.m,h:cfg.hz};if(inv.n)o.n=inv.n;const p=cfg.prio.map(i=>IDS.indexOf(i).toString(36)).join('');if(p!='0123456789ab')o.p=p;
+ msg({to:isMail(inv.e)?inv.e:'',sub:g('invsub'),body:`${g('mhello')}\n\n${g('invbody')}\n\n${base()}#c=${enc(o)}\n\n${g('mbye')}`,ln:`${base()}#c=${enc(o)}`})}
+let cur;function msg(m){cur=m;$('#ob').innerHTML=`<a class="bt p" id="ml" href="${esc(mailto(m.to,m.sub,m.body))}" target="_top">${t('openmail')}</a><button class="bt" data-a="cpy" data-v="ln">${t('copylink')}</button><button class="bt" data-a="cpy" data-v="body">${t('copymsg')}</button>`}
+function sendDlg(){small(t('send'),`<p class="mu">${t('sendp',{m:esc(INV.m)})}</p>${['client','city','contact'].map(k=>`<label for="i-${k}">${t(k)}<input id="i-${k}" data-k="${k}" value="${esc(st[k])}" autocomplete="off"></label>`).join('')}${outBox}<p class="mu" style="margin-top:14px">${t('sendn')}</p>`);sendOut()}
+function sendOut(){const[a,b]=packSel(st.sel,st.order),o={n:st.client,y:st.city,k:st.contact,d:today(),t:st.total,s:a,o:b,h:cfg.hz},ln=`${base()}#r=${enc(o)}`;
+ msg({to:isMail(INV.m)?INV.m:'',sub:t('sendsub')+(st.client?', '+st.client:''),body:`${t('mhello')}\n\n${t('sendbody',{n:sum()})}\n\n${chosen().map(i=>`- ${tr(CAT[i].n)}, ${met(st.sel[i])} m, ${optName(st.sel[i])} (${codes(st.sel[i])})`).join('\n')}\n\n${t('sendlink')}\n${ln}\n\n${t('mbye')}\n${[st.contact,st.client,st.city].filter(Boolean).join('\n')}`,ln})}
 const mvs=(a,i,j,n)=>`<button data-a="${a}" data-v="${i}" data-d="-1" aria-label="${t('less')}" ${j?'':'disabled'}>↑</button><button data-a="${a}" data-v="${i}" data-d="1" aria-label="${t('more')}" ${j<n-1?'':'disabled'}>↓</button>`;
 const setDlg=()=>small(t('set'),`<h2>${t('hz')}</h2><select id="hz" aria-label="${t('hz')}"><option value="n" ${cfg.hz=='n'?'selected':''}>${t('hzn')}</option><option value="o" ${cfg.hz=='o'?'selected':''}>${t('hzo')}</option></select><h2 style="margin-top:24px">${t('prio')}</h2><p class="mu">${t('priop')}</p>${cfg.prio.map((i,j)=>`<div class="ln"><b>${j+1}. ${tr(CAT[i].n)}</b>${mvs('pr',i,j,IDS.length)}</div>`).join('')}<button class="bt" data-a="prr">${t('reset')}</button>`);
 const ordDlg=()=>{const ch=chosen();small(t('reord'),ch.map((i,j)=>`<div class="ln"><b>${tr(CAT[i].n)}<small>${codes(st.sel[i])}</small></b>${mvs('mv',i,j,ch.length)}</div>`).join(''))};
@@ -147,9 +175,9 @@ let tm;function toast(s){const e=$('#toast');(dlg.open?dlg:document.body).append
 const fname=x=>(`Kirchhoff rayon ${st.client||''} ${sum()} m ${st.date}`).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]/g,'').replace(/ +/g,' ').trim()+x;
 async function saveFile(name,blob){
  if(window.HOTE){const r=await HOTE.save(name,blob);return toast(t(r))}
- const f=new File([blob],name,{type:blob.type});
- if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name=='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast(t('done'))}
+ const f=new File([blob],name,{type:blob.type}),can=matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]});
+ if(!can)return dl(f);ready2=f;try{await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')small(t('done'),`<p class="mu">${esc(name)}</p><button class="bt p" data-a="shr">${t('share')}</button><button class="bt" data-a="dlf">${t('download')}</button>`)}}
+let ready2;function dl(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast(t('done'))}
 function csvText(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',r=[[t('unit'),t('code'),t('fam'),t('pos'),t('nr'),t('ean'),t('desc'),t('grp')]];let u=1;
  for(const i of chosen()){const k=st.sel[i],m=mod(k);m.p.forEach((nr,j)=>{if(!nr)return;const z=m.i.find(z=>z[0]==j+1),e=z?Math.floor(z[1]/40):0;r.push([u+e,m.c[e],tr(CAT[i].n),j+1,nr,A[nr].e,A[nr].d,grp(A[nr].g)])});u+=m.n}
  return '\ufeff'+r.map((x,ri)=>x.map((v,c)=>ri&&(c==4||c==5)&&v?`"=""${v}"""`:q(v)).join(';')).join('\r\n')}
@@ -187,6 +215,8 @@ function makePDF(full){const D=new jspdf.jsPDF({unit:'mm',format:'a4',orientatio
 const keep=(b,f)=>{const id=b.id;f();if(id)$('#'+id)?.focus({preventScroll:true})};
 const swapIn=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]};
 const X={
+ inv(){invDlg()},send(){sendDlg()},shr(){navigator.share({files:[ready2]}).then(()=>dlg.close()).catch(()=>{})},dlf(){dl(ready2)},
+ async cpy(b){const v=cur[b.dataset.v];try{await navigator.clipboard.writeText(v)}catch{const x=document.createElement('textarea');x.value=v;dlg.append(x);x.select();document.execCommand('copy');x.remove()}toast(t('copied'))},
  lang(b){cfg.lang=b.dataset.v;Rayon.clear();keep(b,render)},proj(){projDlg()},files(){filesDlg()},set(){setDlg()},ord(){ordDlg()},close(){dlg.close()},
  mode(b){mode=b.dataset.v;keep(b,stage)},all3(){v3.touched=false;v3.fit()},foc(b){v3.focus((v3.i??(b.dataset.v>0?-1:0))+ +b.dataset.v)},
  q(b){st.q=+b.dataset.v;const id=b.id;persist();quiz();$('#li').scrollTop=0;$('.ix [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});const n=$('#'+id);(n&&!n.disabled?n:$('.ix [aria-current]'))?.focus({preventScroll:true})},
@@ -196,18 +226,19 @@ const X={
  view(b){view(b.dataset.v)},vt(b){vt=b.dataset.v;const h=vh;view(vk);if(h)hit(h,'plan')},z(b){vz=Math.min(3.5,Math.max(.35,vz*(b.dataset.v>0?1.3:1/1.3)));draw()},hit(b){hit(+b.dataset.v,'list')},
  mv(b){const ch=chosen(),i=ch.indexOf(b.dataset.v);swapIn(st.order,st.order.indexOf(b.dataset.v),st.order.indexOf(ch[i+ +b.dataset.d]));ordDlg();render()},
  pr(b){const i=cfg.prio.indexOf(b.dataset.v),y=dlg.scrollTop;swapIn(cfg.prio,i,i+ +b.dataset.d);setDlg();dlg.scrollTop=y;render()},prr(){cfg.prio=[...IDS];setDlg();render()},
- save(){const l=store.get('kr2-files',[]).filter(f=>f.k!=st.k);l.unshift(JSON.parse(JSON.stringify(st)));const ok=store.set('kr2-files',l);if(dlg.open)filesDlg();toast(t(ok?'saved':'nosave'))},
- new(){st=fresh();dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get('kr2-files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};dlg.close();render()}},
- del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent=t('del2');return}store.set('kr2-files',store.get('kr2-files',[]).filter(f=>f.k!=b.dataset.v));filesDlg()},
+ save(){const l=store.get(K+'files',[]).filter(f=>f.k!=st.k);l.unshift(JSON.parse(JSON.stringify(st)));const ok=store.set(K+'files',l);if(dlg.open)filesDlg();toast(t(ok?'saved':'nosave'))},
+ new(){st=fresh();dlg.close();render();$('#li').scrollTop=0},open(b){const f=store.get(K+'files',[]).find(f=>f.k==b.dataset.v);if(f){st={...fresh(),...f};dlg.close();render()}},
+ del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent=t('del2');return}store.set(K+'files',store.get(K+'files',[]).filter(f=>f.k!=b.dataset.v));filesDlg()},
  csv(){saveFile(fname('.csv'),new Blob([csvText()],{type:'text/csv'}))},pdf(b){saveFile(fname(b.dataset.v=='1'?' dossier.pdf':'.pdf'),makePDF(b.dataset.v=='1').output('blob'))},
  mail(){small(t('mail'),`<textarea id="mx" rows="17" aria-label="${t('mail')}"></textarea><button class="bt p" data-a="copy">${t('copy')}</button>`);$('#mx').value=mailText()},
  async copy(){const x=$('#mx');try{await navigator.clipboard.writeText(x.value)}catch{x.select();document.execCommand('copy')}toast(t('copied'))}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)return X[b.dataset.a](b);if(e.target==dlg)return dlg.close();const i=e.target.closest('#dp [data-i]');if(i)return hit(+i.dataset.i,'plan');
  if(e.target.matches('#dp canvas')){const r=e.target.getBoundingClientRect(),m=mod(vk),x=(e.clientX-r.left)/r.width*40*m.n,y=(e.clientY-r.top)/r.height*(Rayon.TOP+m.h+3)-Rayon.TOP,q=m.i.find(i=>x>=i[1]&&x<i[1]+i[3]&&y>=i[2]&&y<i[2]+i[4]);if(q)hit(q[0],'plan')}});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st[k]=e.target.value;persist();head()}if(e.target.id=='vs')list(e.target.value)});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st[k]=e.target.value;persist();head()}if(e.target.id=='vs')list(e.target.value);const v=/^v-([mnel])$/.exec(e.target.id);if(v){inv[v[1]]=e.target.value.trim();if(v[1]=='m'&&isMail(inv.m)){cfg.mail=inv.m;persist()}invOut()}if(k&&$('#ob')&&INV)sendOut()});
+addEventListener('hashchange',()=>{const h=readHash();if(h&&!(INV&&h.t=='c'&&location.hash==st.inv))location.reload()});
 document.addEventListener('change',e=>{if(e.target.id=='hz'){cfg.hz=e.target.value;render()}});
 {const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=1816;c.height=200;c.getContext('2d').drawImage(i,0,0,1816,200);logoPng=c.toDataURL('image/png')};i.src='data:image/svg+xml;base64,'+btoa(LOGO.replace('<svg ','<svg width="1816" height="200" '))}
 window.KR={solve,advise,sum,met,CATS,get st(){return st},set st(v){st=v},cfg,render,makePDF,csvText,mailText,tips,get v3(){return v3}};
-const start=()=>{try{v3=new Vue3D($('#v3'),k=>view(k.startsWith('HZ1')?'HZ1':k))}catch(e){mode='f'}render()};
+const start=()=>{try{v3=new Vue3D($('#v3'),k=>view(k.startsWith('HZ1')?'HZ1':k))}catch(e){mode='f'}render();if(got)toast(t('got'))};
 Promise.race([Promise.all(['400','500','600'].map(w=>document.fonts.load(w+' 16px "Fira Sans"'))),new Promise(r=>setTimeout(r,1500))]).then(start,start);
 }
