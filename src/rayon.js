@@ -26,7 +26,7 @@ function front(k,m,A,p,o){ // o:{title,color,lab}
  c.save();c.shadowColor='rgba(20,25,28,.45)';c.shadowBlur=.9*p;c.shadowOffsetY=.45*p;c.shadowOffsetX=.25*p;c.fillStyle='#ccc';for(const i of m.i)c.fillRect(i[1]+.12,i[2]+.1,i[3]-.24,i[4]-.2);c.restore();
  for(const i of m.i){const nr=m.p[i[0]-1],a=A[nr];if(!a)continue;const s=10;c.save();c.scale(1/s,1/s);Produits.pack(c,type(m,i,a),a,nr,(i[1]+.1)*s,(i[2]+.08)*s,(i[3]-.2)*s,(i[4]-.16)*s);c.restore()}
  // porte-étiquettes
- for(const f of m.f)if(isShelf(f)&&f[3]<=4)for(const i of m.i){const b=i[2]+i[4];if(f[1]>=b-1&&f[1]<=b+1&&f[0]<=i[1]&&f[0]+f[2]>i[1]){const w=Math.min(3,i[3]*.7),x=i[1]+(i[3]-w)/2;c.fillStyle='#fff';c.fillRect(x,f[1]+.35,w,1.25);c.fillStyle='#1d1d1b';c.fillRect(x+.2,f[1]+.6,w*.5,.22);c.fillRect(x+.2,f[1]+1,w*.3,.18);c.fillStyle='#c40018';c.fillRect(x+w*.66,f[1]+.55,w*.26,.8)}}
+ for(const f of m.f)if(isShelf(f)&&f[3]<=4&&!m.t.some(t=>t[2]==f[1]&&t[1]>=f[0]&&t[1]<f[0]+f[2]))for(const i of m.i){const b=i[2]+i[4];if(f[1]>=b-1&&f[1]<=b+1&&f[0]<=i[1]&&f[0]+f[2]>i[1]){const w=Math.min(3,i[3]*.7),x=i[1]+(i[3]-w)/2;c.fillStyle='#fff';c.fillRect(x,f[1]+.35,w,1.25);c.fillStyle='#1d1d1b';c.fillRect(x+.2,f[1]+.6,w*.5,.22);c.fillRect(x+.2,f[1]+1,w*.3,.18);c.fillStyle='#c40018';c.fillRect(x+w*.66,f[1]+.55,w*.26,.8)}}
  for(const t of m.t){if(t[0].startsWith('Farbleit')||!t[3]||t[2]>=m.h-1||t[3]<4)continue;const l=o.lab(t[0]),bg=m.f.find(f=>t[1]>=f[0]&&t[1]<f[0]+f[2]&&t[2]>=f[1]&&t[2]<f[1]+f[3])?.[4];c.fillStyle=bg&&/^(2F|54|C5|FF0000|7F|59)/.test(bg)?'#fff':'#1d1d1b';const z=Math.min(1.35,t[3]*1.7/l.length);c.font='600 '+z+'px "Fira Sans",Arial,sans-serif';c.textAlign='center';c.fillText(l,t[1]+t[3]/2,t[2]+t[4]/2+.05)}
  c.textAlign='left';
  // montants et socle
