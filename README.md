@@ -20,6 +20,8 @@ Cinq étapes, la vue 3D toujours au-dessus :
 
 Ouvrir `index.html` dans un navigateur : tout est dans ce seul fichier. Une fois hébergé en HTTPS, l'outil s'ajoute à l'écran d'accueil de la tablette et fonctionne ensuite hors ligne.
 
+Prévu pour tablette, ordinateur et téléphone, dans les deux sens. À la souris, les consignes disent « Cliquez » et l'envoi propose aussi Gmail et Outlook en ligne.
+
 ## Modifier
 
 | Fichier | Contenu |

@@ -196,7 +196,9 @@ const T={
   "edit": "Modifier",
   "backr": "Mon rayon",
   "sizes": "Comparer les tailles",
-  "incur": "Dans votre rayon"
+  "incur": "Dans votre rayon",
+  "webmail": "Ou dans votre messagerie en ligne :",
+  "razs": "Réinitialiser"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -394,7 +396,9 @@ const T={
   "edit": "Wijzigen",
   "backr": "Mijn schap",
   "sizes": "Maten vergelijken",
-  "incur": "In uw schap"
+  "incur": "In uw schap",
+  "webmail": "Of in uw webmail:",
+  "razs": "Wissen"
  },
  "de": {
   "sub": "Regalplanung",
@@ -592,7 +596,9 @@ const T={
   "edit": "Ändern",
   "backr": "Mein Regal",
   "sizes": "Größen vergleichen",
-  "incur": "In Ihrem Regal"
+  "incur": "In Ihrem Regal",
+  "webmail": "Oder im Webmail:",
+  "razs": "Zurücksetzen"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});
