@@ -190,7 +190,11 @@ const T={
   "qmet": "Combien de mètres pour chaque famille ?",
   "qmetp": "Agrandissez les familles importantes, réduisez les autres.",
   "even": "Répartir automatiquement",
-  "f3m": "Touchez une famille pour la voir en 3D"
+  "f3m": "Touchez une famille pour la voir en 3D",
+  "qray": "Voici votre rayon",
+  "qrayp": "Touchez une famille pour la voir de près. Les flèches changent sa place.",
+  "edit": "Modifier",
+  "backr": "Mon rayon"
  },
  "nl": {
   "sub": "Schapplanning",
@@ -382,7 +386,11 @@ const T={
   "qmet": "Hoeveel meter voor elke familie?",
   "qmetp": "Maak belangrijke families groter en andere kleiner.",
   "even": "Automatisch verdelen",
-  "f3m": "Tik op een familie om ze in 3D te zien"
+  "f3m": "Tik op een familie om ze in 3D te zien",
+  "qray": "Dit is uw schap",
+  "qrayp": "Tik op een familie om ze van dichtbij te zien. De pijlen veranderen haar plaats.",
+  "edit": "Wijzigen",
+  "backr": "Mijn schap"
  },
  "de": {
   "sub": "Regalplanung",
@@ -574,7 +582,11 @@ const T={
   "qmet": "Wie viele Meter für jede Gruppe?",
   "qmetp": "Wichtige Gruppen vergrößern, andere verkleinern.",
   "even": "Automatisch verteilen",
-  "f3m": "Gruppe antippen, um sie in 3D zu sehen"
+  "f3m": "Gruppe antippen, um sie in 3D zu sehen",
+  "qray": "Das ist Ihr Regal",
+  "qrayp": "Gruppe antippen, um sie nah zu sehen. Die Pfeile ändern ihren Platz.",
+  "edit": "Ändern",
+  "backr": "Mein Regal"
  }
 };
 const L3=(fr,nl,de)=>({fr,nl,de});

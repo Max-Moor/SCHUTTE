@@ -7,7 +7,7 @@ Cinq étapes, la vue 3D toujours au-dessus :
 1. **Longueur** : on touche une règle graduée de 1 à 23 m.
 2. **Familles** : on coche ce qu'on veut vendre. Le rayon se répartit tout seul sur la longueur (`compose` dans `src/app.js`).
 3. **Mètres** : on choisit la longueur et l'assortiment de chaque famille. « Répartir automatiquement » remet le compte juste.
-4. **Rayon** : on voit chaque famille, on la change, on la déplace ou on la retire.
+4. **Rayon** : vue d'ensemble. On ouvre une famille de près, on la déplace, ou « Modifier » pour changer son assortiment ou la retirer.
 5. **Terminer** : client, synthèse PDF, dossier complet, liste CSV, e-mail.
 
 - Toucher un rayon en 3D l'ouvre seul, toucher un produit affiche sa photo et sa fiche.
