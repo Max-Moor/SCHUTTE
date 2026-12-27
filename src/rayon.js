@@ -1,6 +1,9 @@
 // Rendu d'un rayon vu de face. Unité : 1 cellule = 2,5 cm. Sert à l'aperçu, à la 3D et au PDF.
 const Rayon=(()=>{
-const TOP=8; // bandeau au-dessus du rayon, en cellules
+const BAND=8,SIGN=16,TOP=SIGN+BAND; // au-dessus du rayon, en cellules : panneau logo (40 cm), puis bandeau de famille
+// panneau de 1 m x 40 cm au logo Kirchhoff, un par mètre
+let logo;function sign(c,x){logo??=(()=>{const[,w,h]=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(LOGO);return{w:+w,h:+h,p:[...LOGO.matchAll(/<path[^>]*>/g)].map(m=>[/fill="([^"]+)"/.exec(m[0])[1],new Path2D(/ d="([^"]+)"/.exec(m[0])[1])])}})();
+ c.fillStyle='#b9bdbd';c.fillRect(x+.1,.1,39.8,SIGN-.1);c.fillStyle='#fff';c.fillRect(x+.28,.28,39.44,SIGN-.46);const w=33,s=w/logo.w;c.save();c.translate(x+(40-w)/2,(SIGN-logo.h*s)/2+.05);c.scale(s,s);for(const[f,p]of logo.p){c.fillStyle=f;c.fill(p,'evenodd')}c.restore()}
 const isShelf=f=>f[2]>=18&&f[3]<=4&&/^(D9|DB|BF|A6|F2)/.test(f[4]);
 // tablettes découpées en segments dans le plan : on les réunit par mètre
 function norm(m){if(m.ok)return;m.ok=1;const by={};for(const f of m.f)if(f[3]==2&&f[4]=='D9D9D9'&&f[2]<18){const q=f[1]+'|'+Math.floor(f[0]/40);(by[q]=by[q]||[]).push(f)}
@@ -15,8 +18,9 @@ function front(k,m,A,p,o){ // o:{title,color,lab}
  c.save();c.scale(p,p);
  // fond perforé
  c.fillStyle='#dfe0de';c.fillRect(0,TOP,W,m.h+1);c.fillStyle='#c9cbc9';for(let y=TOP+1;y<TOP+m.h;y+=2)for(let x=1;x<W;x+=2)c.fillRect(x-.12,y-.12,.24,.24);
+ for(let u=0;u<m.n;u++)sign(c,u*40);
  // bandeau de famille
- c.fillStyle='#1d1d1b';c.fillRect(0,1,W,TOP-2);c.fillStyle='#c40018';c.fillRect(0,TOP-1.4,W,.5);c.fillStyle='#fff';c.textBaseline='middle';c.font='600 3.1px "Fira Sans",Arial,sans-serif';c.fillText(o.title,1.6,3.75,W-3);
+ c.fillStyle='#1d1d1b';c.fillRect(0,SIGN+1,W,BAND-2);c.fillStyle='#c40018';c.fillRect(0,TOP-1.4,W,.5);c.fillStyle='#fff';c.textBaseline='middle';c.font='600 3.1px "Fira Sans",Arial,sans-serif';c.fillText(o.title,1.6,SIGN+3.75,W-3);
  c.save();c.translate(0,TOP);
  const grid=[],named=f=>m.t.some(t=>t[3]&&t[2]<4&&t[1]>=f[0]-.1&&t[1]<f[0]+f[2]&&t[2]>=f[1]&&t[2]<f[1]+f[3]);
  for(const f of m.f){if(f[1]>=m.h+1||f[1]<0)continue;const h=Math.min(f[3],m.h+1-f[1]);
@@ -38,4 +42,4 @@ function front(k,m,A,p,o){ // o:{title,color,lab}
  c.fillStyle='#4a4f52';c.fillRect(0,0,.6,m.h);c.fillRect(W-.6,0,.6,m.h);for(let u=1;u<m.n;u++){c.fillStyle='rgba(74,79,82,.55)';c.fillRect(u*40-.12,0,.24,m.h)}
  c.fillStyle='#2e3234';c.fillRect(0,m.h+1,W,2);c.restore();c.restore();c.fillStyle='#fff';c.fillRect(0,H*p,cv.width,p);
  const r={cv,W,H,p};cache.set(key,r);if(cache.size>70)cache.delete(cache.keys().next().value);return r}
-return{front,onShelf,isShelf,type,TOP,clear:()=>cache.clear()}})();
+return{front,onShelf,isShelf,type,TOP,BAND,SIGN,clear:()=>cache.clear()}})();

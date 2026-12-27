@@ -12,6 +12,7 @@ Cinq étapes, la vue 3D toujours au-dessus :
 
 - Toucher un rayon en 3D l'ouvre seul, toucher un produit affiche sa photo et sa fiche.
 - Dans le zoom, « Comparer les tailles » montre les autres versions de la famille, plus petites ou plus grandes.
+- Chaque mètre porte un panneau au logo Kirchhoff de 1 m x 40 cm (`sign` dans `src/rayon.js`).
 - « Chercher un produit » couvre tout le catalogue et dit dans quel rayon il se trouve.
 - « Annuler » revient en arrière, « Réinitialiser les rayons » vide tout sauf la longueur et le client.
 - Les projets s'enregistrent automatiquement sur l'appareil.
