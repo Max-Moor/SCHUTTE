@@ -26,9 +26,9 @@ function receive(o){ // sélection reçue : devient le projet courant, le préc�
  st={...fresh(),client:txt(o.n),city:txt(o.y),contact:txt(o.k),date:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:today(),total:Math.min(MAX,Math.max(0,o.t|0)),...unpack(o),len:1,s:4};cfg.hz=o.h=='o'?'o':'n';history.replaceState(null,'',location.pathname+location.search)}
 let got=false;if(link0?.t=='r'){receive(link0.o);got=true}
 // à la souris, on clique ; au doigt, on touche
-const MOUSE=matchMedia('(hover:hover) and (pointer:fine)').matches,say=s=>MOUSE?s.replace(/^Touchez /,'Cliquez sur ').replace(/^Tik op/,'Klik op').replace(/^Tippen Sie auf/,'Klicken Sie auf').replace('antippen','anklicken'):s;
+const MOUSE=matchMedia('(hover:hover) and (pointer:fine)').matches,say=s=>MOUSE?s.replace(/^Touchez /,'Cliquez sur ').replace(/^Tik op/,'Klik op').replace(/^Tippen Sie auf/,'Klicken Sie auf').replace('antippen','anklicken').replace(/^Tap /,'Click '):s;
 const t=(k,v={})=>say(T[cfg.lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
-const tr=o=>o[cfg.lang],li=['fr','nl','de'];
+const tr=o=>o[cfg.lang],li=['fr','nl','de','en'];
 const lab=s=>{s=s.replace('Plastitrenner','Plastiktrenner').replace('Tego - ','Tego ').replace(/(\d)mm/,'$1 mm');return cfg.lang=='de'||!LAB[s]?s:LAB[s][li.indexOf(cfg.lang)]};
 const grp=g=>GRP[g]?GRP[g][li.indexOf(cfg.lang)]:g;
 const mod=k=>M[k=='HZ1'&&cfg.hz=='n'?'HZ1n':k];
@@ -139,7 +139,7 @@ const IC={pres:'M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5',zoom:'M8.5 2.5a6 6 0 1 1
 let home=true,demo;
 const app=$('#app');
 function render(){persist();if(!sum()&&st.s>2)st.s=st.len?2:1;app.classList.toggle('home',home);app.dataset.s=st.s;document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();if(home)return homeView();$('#hm').innerHTML='';stage();strip();panel();foot()}
-const langs=(p,l)=>`<div class="lg" role="group" aria-label="Langue, taal, Sprache">${li.map(x=>`<button id="${p}-${x}" data-a="lang" data-v="${x}" aria-pressed="${x==cfg.lang}">${l?{fr:'Français',nl:'Nederlands',de:'Deutsch'}[x]:x.toUpperCase()}</button>`).join('')}</div>`;
+const langs=(p,l)=>`<div class="lg" role="group" aria-label="Langue, taal, Sprache, language">${li.map(x=>`<button id="${p}-${x}" data-a="lang" data-v="${x}" aria-pressed="${x==cfg.lang}">${l?{fr:'Français',nl:'Nederlands',de:'Deutsch',en:'English'}[x]:x.toUpperCase()}</button>`).join('')}</div>`;
 const can=s=>s==1||(s==2?!!(st.len||st.total):sum()>0);
 function head(){$('#hd').innerHTML=`<button class="lo" id="lo" data-a="home" aria-label="${t('home')}">${LOGO}</button><nav class="ix" aria-label="${t('steps')}">${[1,2,3,4,5].map(s=>`<button id="s-${s}" data-a="go" data-v="${s}" ${s==st.s?'aria-current="step"':''} class="${s<st.s&&can(s)?'ok':''}" ${can(s)?'':'disabled'}><i>${s<st.s&&can(s)?ic(IC.ok,14):s}</i><span>${t('st'+s)}</span></button>`).join('')}</nav>${langs('l')}${INV?'':`<button class="mn" id="bm" data-a="menu">${ic(IC.menu)}<span>${t('menu')}</span></button>`}`}
 const items=ch=>ch.map(k=>({k:k+(k=='HZ1'?cfg.hz:''),m:mod(k),o:optsOf(k)}));
@@ -174,7 +174,7 @@ function item(nb){so.i=nb;const m=mod(so.k),z=m.i.find(q=>q[0]==nb);if(M[so.k].n
 function unsolo(){if(!so)return;so=null;$('#so').innerHTML='';app.classList.remove('solo','prod');foc=null;v3.setPad(0,st.s==1?0:innerHeight<=520?20:innerWidth<=700?44:52);v3.closeSolo();v3.size();v3.fit(true);strip();tools()}
 // vignettes en perspective
 const thumbs=new Map();let tq=[],tt;function shoot(){clearTimeout(tt);const c=tq.shift();if(!c)return;if(c.isConnected&&!thumbs.has(c.dataset.k+cfg.lang+cfg.hz)&&!c.rd){Photos.of(mod(c.dataset.k)).then(()=>{c.rd=1;tq.unshift(c);clearTimeout(tt);tt=setTimeout(shoot,0)});return}if(c.isConnected){const k=c.dataset.k,q=k+cfg.lang+cfg.hz;let im=thumbs.get(q);if(!im){const H=260,W=Math.round(H*(.74+.42*(M[k].n-1)));im=v3.thumb(k,mod(k),A,optsOf(k),W,H);thumbs.set(q,im)}c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.classList.add('in')}tt=setTimeout(shoot,20)}
-const low=x=>cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |De |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
+const low=x=>cfg.lang=='en'?x[0].toLowerCase()+x.slice(1):cfg.lang!='fr'?x:x.replace(/^(Cuisine|À |De |Raccords|Complet|Assortiment|Galvanisé|Chauffage|Laiton|Fixation|Réservoirs|Diamètres|Cuivre)/,s=>s.toLowerCase());
 function shots(e){const cv=[...e.querySelectorAll('canvas')];if(!v3)return cv.forEach(x=>{paint(x,x.dataset.k,14,116);x.classList.add('in')});tq=cv;for(const x of cv){const n=M[x.dataset.k].n;x.width=260*(.74+.42*(n-1));x.height=260}tt=setTimeout(shoot,thumbs.has(cv[0].dataset.k+cfg.lang+cfg.hz)?0:60)}
 /* ---------- les quatre étapes ---------- */
 // trois produits photographiés par famille
@@ -190,7 +190,7 @@ function fam2(){return`<div class="qh"><div><h1>${t('qfam')}</h1><p id="fp"></p>
 function fam2s(e){const n=picked().length,o=over();$('#fp').textContent=st.total?t(n&&left()?'qfaml':'qfamp',{n:n&&left()?left():st.total}):t('qfamu');$('#fa').innerHTML=`${st.total?`<button class="bt" id="fpr" data-a="prop">${t('prop',{n:st.total})}</button>`:''}<button class="bt" id="fal" data-a="fall">${t(n==IDS.length?'fnone':'fall')}</button>`;
  $('#fm').innerHTML=o?`<div class="ms al"><span>${t('toomany',{n:sum(),t:st.total})}</span>${sum()<=MAX?`<button class="bt" data-a="tot" data-v="${sum()}">${t('goto',{n:sum()})}</button>`:''}</div>`:'';
  for(const c of CATS){const b=$('#f-'+c.id),k=st.sel[c.id];b.setAttribute('aria-checked',!!k);b.querySelector('em').textContent=k?met(k)+' m':'';const cv=b.querySelector('canvas');if(!cv.dn){cv.dn=1;famArt(cv,c.id)}}}
-const span=k=>{const c=M[k].c;return c.length>1?c[0]+{fr:' à ',nl:' tot ',de:' bis '}[cfg.lang]+c.at(-1):c[0]};
+const span=k=>{const c=M[k].c;return c.length>1?c[0]+{fr:' à ',nl:' tot ',de:' bis ',en:' to '}[cfg.lang]+c.at(-1):c[0]};
 // 3. mètres : une ligne par famille cochée, chacune avec ses longueurs possibles
 const sizes=c=>[...new Set(c.o.map(o=>met(o[0])))];
 function met3(){return`<div class="qh"><div><h1>${t('qmet')}</h1><p>${t('qmetp')}</p></div></div><div class="mb" id="mb"></div><div class="mg">${chosen().map(i=>{const c=CAT[i];return`<div class="mr" id="m-${i}" role="group" aria-label="${esc(tr(c.n))}"><button class="mf" data-a="fo" data-v="${i}"><canvas width="140" height="140"></canvas><b>${tr(c.n)}</b></button><div class="sz">${sizes(c).map(n=>`<button id="z-${i}-${n}" data-a="size" data-f="${i}" data-v="${n}">${n} m</button>`).join('')}</div><div class="vr"></div></div>`}).join('')}</div>`}
@@ -206,7 +206,7 @@ function ray3m(){const c=CAT[st.f],k=st.sel[c.id],ch=chosen(),j=ch.indexOf(c.id)
  return`<div class="r3"><section><div class="qh"><div><button class="lk bkr" id="eb" data-a="edit" data-v="">${ic(IC.back,16)}${t('backr')}</button><h1 id="qt">${tr(c.n)}</h1><p>${tr(c.h)}</p></div><div class="qa">${ch.length>1?`<div class="mv" role="group" aria-label="${t('reord')}"><button id="ml" data-a="mv" data-v="-1" ${j?'':'disabled'} aria-label="${t('mvl')}">${ic(IC.back,18)}</button><span>${t('move')}</span><button id="mr" data-a="mv" data-v="1" ${j<ch.length-1?'':'disabled'} aria-label="${t('mvr')}">${ic(IC.next,18)}</button></div>`:''}<button class="bt" id="rm" data-a="rem">${t('remove')}</button></div></div>
  <div class="op n${c.o.length}" role="radiogroup" aria-labelledby="qt">${c.o.map(x=>`<div class="${k==x[0]?'on':''}"><button class="pk" id="p-${x[0]}" role="radio" aria-checked="${k==x[0]}" data-a="pick" data-v="${x[0]}"><span class="im"><canvas data-k="${x[0]}"></canvas></span><strong><i></i><span>${met(x[0])} m, ${low(tr(x[1]))}</span></strong></button><div class="rf"><small>${span(x[0])}<br>${t('refs',{n:nart(x[0])})}</small><button class="lk" id="t-${x[0]}" data-a="solo" data-v="${x[0]}">${t('look')}</button></div></div>`).join('')}</div></section><aside>${status()}</aside></div>`}
 let acts=[];const act=x=>acts.push(x)-1;
-function status(){acts=[];const o=over(),l=left(),n=sum(),tp=tips(),ad=o||l?advise().slice(0,3):[],refs=new Set(chosen().flatMap(i=>mod(st.sel[i]).p.filter(Boolean))).size.toLocaleString({fr:'fr-BE',nl:'nl-BE',de:'de-DE'}[cfg.lang]);
+function status(){acts=[];const o=over(),l=left(),n=sum(),tp=tips(),ad=o||l?advise().slice(0,3):[],refs=new Set(chosen().flatMap(i=>mod(st.sel[i]).p.filter(Boolean))).size.toLocaleString({fr:'fr-BE',nl:'nl-BE',de:'de-DE',en:'en-GB'}[cfg.lang]);
  return`<h2 class="${o?'al':''}">${o?t('over',{n:o}):l?t('left',{n:l}):st.total?t('full'):t('totm',{n})}</h2>${st.total?`<div class="pg ${o?'al':''}"><i style="width:${Math.min(100,n/st.total*100)}%"></i></div>`:''}<p>${t('stat',{m:n,r:refs})}</p>
  ${o||l?`<button class="bt p" id="fx" data-a="fix">${t(o?'adj':'fix')}</button>${n<=MAX?`<button class="bt" id="kp" data-a="tot" data-v="${n}">${t('keepm',{n})}</button>`:''}`:''}
  ${ad.length?`<h3>${t('orr')}</h3>`:''}${ad.map(x=>`<button class="ad" data-a="act" data-v="${act(x.ch)}">${esc(x.txt)}${ic(IC.next,16)}</button>`).join('')}
@@ -246,7 +246,7 @@ const fld=(id,k,v,type='text',x='')=>`<label for="${id}">${t(k)}<input id="${id}
 const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
 const outBox=`<div id="ob"></div>`;
 let inv={};
-function invDlg(){inv={n:'',e:'',l:cfg.lang,t:0,m:cfg.mail||''};small(t('invite'),`<p class="mu">${t('invp')}</p>${fld('v-m','mymail',inv.m,'email')}${fld('v-n','client','')}${fld('v-e','climail','','email')}<label for="v-l">${t('lang')}<select id="v-l"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></select></label>${outBox}`);$('#v-l').value=inv.l;invOut()}
+function invDlg(){inv={n:'',e:'',l:cfg.lang,t:0,m:cfg.mail||''};small(t('invite'),`<p class="mu">${t('invp')}</p>${fld('v-m','mymail',inv.m,'email')}${fld('v-n','client','')}${fld('v-e','climail','','email')}<label for="v-l">${t('lang')}<select id="v-l"><option value="fr">Français</option><option value="nl">Nederlands</option><option value="de">Deutsch</option><option value="en">English</option></select></label>${outBox}`);$('#v-l').value=inv.l;invOut()}
 function invOut(){const g=(k)=>T[inv.l][k],ok=isMail(inv.m);if(!ok){$('#ob').innerHTML=`<p class="mu">${t('needmail')}</p>`;return}
  const o={l:inv.l,m:inv.m,h:cfg.hz};if(inv.n)o.n=inv.n;const p=cfg.prio.map(i=>IDS.indexOf(i).toString(36)).join('');if(p!='0123456789ab')o.p=p;
  msg({to:isMail(inv.e)?inv.e:'',sub:g('invsub'),body:`${g('mhello')}\n\n${g('invbody')}\n\n${base()}#c=${enc(o)}\n\n${g('mbye')}`,ln:`${base()}#c=${enc(o)}`})}

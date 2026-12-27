@@ -26,7 +26,7 @@ Prévu pour tablette, ordinateur et téléphone, dans les deux sens. À la souri
 
 | Fichier | Contenu |
 |---|---|
-| `src/i18n.js` | Textes FR/NL/DE, familles, options |
+| `src/i18n.js` | Textes FR/NL/DE/EN, familles, options |
 | `src/app.js` | Calcul du métrage, interface, documents |
 | `src/produits.js` | Illustrations des produits, d'après leur désignation |
 | `src/photos.js` | Chargement des photos |

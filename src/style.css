@@ -149,3 +149,5 @@ h1{font-size:20px}.qh{padding:10px 0 8px!important;flex-direction:column;gap:8px
 @media(max-width:700px),(orientation:landscape) and (max-height:520px){#zb{flex-wrap:nowrap}#zb button{flex:none}#zb .zo{flex:0 1 auto;min-width:0}#zb .zo span{overflow:hidden;text-overflow:ellipsis}.fc{min-height:0}.dh{gap:0 6px}.dh .x{width:44px}.dh .tb button{padding:0 9px}.mv span{padding:0 4px}}
 @media(min-width:701px) and (max-width:1300px){.op.n4 .rf{padding-inline:9px;gap:4px}.op.n4 .rf .lk{font-size:14px}}
 #ob .bt+.bt,#ob .wm+.bt{margin-top:10px}
+/* quatre langues sur petit écran */
+@media(max-width:700px){header .lg button{min-width:29px;font-size:14px}.lo svg{height:16px}.sh .lg button{padding:0 8px;font-size:14.5px}}
