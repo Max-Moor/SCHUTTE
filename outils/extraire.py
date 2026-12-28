@@ -154,4 +154,9 @@ for nr,a in arts.items():
 print(len(arts),'articles')
 for k,v in issues.items(): print(k,len(v),v[:40])
 print(labs);print(groups)
+# articles remplacés par Kirchhoff depuis l'édition des plans : ancien numéro > nouveau numéro, EAN
+for _a,(_b,_e) in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'remplacements.json'))).items():
+    if _a in arts:
+        arts[_b]={**arts.pop(_a),'e':_e}
+        for _m in mods.values():_m['p']=[_b if x==_a else x for x in _m['p']]
 json.dump({'a':arts,'m':mods},open(S+'/data.json','w'),ensure_ascii=False,separators=(',',':'));print(os.path.getsize(S+'/data.json'))
