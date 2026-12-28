@@ -45,9 +45,7 @@ Photos et désignations en quatre langues : `python3 outils/photos_offres.py OFF
 
 ## Prix
 
-Aucun prix n'est dans ce dépôt ni dans le site, qui sont publics. Dans « Menu », « Listes de prix », on choisit le fichier Excel Kirchhoff de chaque type de client : il est lu et gardé uniquement sur l'appareil. Un fichier chargé au mauvais endroit est refusé. Le questionnaire client ne montre aucun prix.
-
-Test du moteur : `node tests/moteur.js`.
+Les listes Standard et Meno sont dans le site (`src/prix.json`), donc publiques. Mise à jour : `python3 outils/prix.py gen=LISTE.xlsx meno=LISTE.xlsx pro=LISTE.xlsx`, puis `construire.py`. Sur un appareil, « Menu », « Listes de prix » permet aussi de remplacer une liste sans toucher au site ; un fichier chargé au mauvais endroit est refusé. Le questionnaire montre au client les prix du type choisi à l'envoi.
 
 ## Questionnaire client
 

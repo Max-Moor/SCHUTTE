@@ -1,6 +1,8 @@
-// Listes de prix Kirchhoff (Excel), lues et gardées uniquement sur l'appareil. Aucun prix n'est dans le programme : le site est public.
+// Prix : listes intégrées au site (src/prix.json), qu'une liste Excel chargée sur l'appareil peut remplacer.
 const Prix=(()=>{const KEY='kr2-px',G=['gen','meno','pro'];
 let db;const all=()=>{if(!db)try{db=JSON.parse(localStorage.getItem(KEY))||{}}catch{db={}}return db};
+const get=g=>all()[g]||(typeof PRIX=='undefined'?null:PRIX[g]);
+const same=(a,b)=>{const k=Object.keys(a);return k.filter(n=>b[n]&&Math.abs(a[n][0]-b[n][0])<.02).length>k.length*.95};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(all()));return true}catch{return false}};
 const u16=(b,i)=>b[i]|b[i+1]<<8,u32=(b,i)=>(u16(b,i)|u16(b,i+2)<<16)>>>0,bytes=async b=>new Uint8Array(await b.arrayBuffer());
 // lit seulement les parties utiles du fichier : les « Offer Sheets » avec photos pèsent 180 Mo
@@ -17,6 +19,6 @@ const tag=n=>/hagebau|meno/i.test(n)?'meno':/pro.?coop/i.test(n)?'pro':'';
 // erreurs : 'bad' illisible, sinon le tarif auquel le fichier appartient vraiment
 async function load(g,f,arts){const w=tag(f.name);if(w&&w!=g)throw w;if(g=='meno'&&!w)throw 'gen';let r;try{r=await read(f)}catch{throw 'bad'}
  const p={};for(const nr in arts){const v=arts[nr].e&&r.p[arts[nr].e.replace(/\D/g,'')];if(v)p[nr]=v}if(!Object.keys(p).length)throw 'bad';
- for(const o of G)if(o!=g&&all()[o]&&JSON.stringify(all()[o].p)==JSON.stringify(p))throw o;
+ for(const o of G)if(o!=g&&get(o)&&same(p,get(o).p))throw o;
  all()[g]={n:f.name,d:r.date,p};if(!save())throw 'full';return Object.keys(p).length}
-return{G,load,get:g=>all()[g],of:(g,nr)=>all()[g]?.p[nr],del(g){delete all()[g];save()}}})();
+return{G,load,get,own:g=>!!all()[g],of:(g,nr)=>get(g)?.p[nr],del(g){delete all()[g];save()}}})();

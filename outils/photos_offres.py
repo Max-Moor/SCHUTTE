@@ -1,6 +1,6 @@
 """Photos et désignations des articles, tirées des « Offer Sheets » et listes de prix Kirchhoff (Excel).
 Usage : python3 outils/photos_offres.py OFFER_SHEET.xlsx LISTE_FR.xlsx LISTE_NL.xlsx LISTE_DE.xlsx LISTE_EN.xlsx
-Les articles sont reliés par code EAN. Aucun prix n'est lu ni écrit : ce dépôt est public."""
+Les articles sont reliés par code EAN. Les prix passent par prix.py."""
 import sys,re,io,json,base64,zipfile,os
 from xml.etree import ElementTree as E
 import numpy as np,cv2,openpyxl
