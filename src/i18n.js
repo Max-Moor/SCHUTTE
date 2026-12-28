@@ -845,10 +845,14 @@ RB:L3('Un rayon complet de fixation de tubes ?','Een volledig schap voor buisbev
 RS:L3('Quels tubes et barres ?','Welke buizen en stangen?','Welche Rohre und Stangen?','Which pipes and rods?')};
 
 const TX={
+first:L3('Première commande','Eerste bestelling','Erstbestellung','First order'),firstq:L3('Quantité première commande','Aantal eerste bestelling','Menge Erstbestellung','First order quantity'),qs:L3('Qté','Aantal','Menge','Qty'),
+pcs:L3('{n} pièces','{n} stuks','{n} Stück','{n} pieces'),pc:L3('{n} pièce','{n} stuk','{n} Stück','{n} piece'),
+qtot:L3('Quantité','Aantal','Menge','Quantity'),qtotp:L3('selon l’unité d’emballage (U.E.) de chaque article','volgens de verpakkingseenheid (V.E.) van elk artikel','nach Verpackungseinheit (V.E.) je Artikel','by pack unit (P.U.) of each item'),
+amt:L3('Montant','Bedrag','Betrag','Amount'),amtp:L3('au prix d’achat net','aan netto inkoopprijs','zum Netto-Einkaufspreis','at net purchase price'),
 gen:L3('Standard','Standaard','Standard','Standard'),tar:L3('Type de client','Type klant','Kundentyp','Customer type'),
-ek:L3('Prix d’achat net','Netto inkoopprijs','Netto-Einkaufspreis','Net purchase price'),uvp:L3('Prix de vente conseillé','Adviesverkoopprijs','UVP','Recommended retail price'),ve:L3('Unité d’emballage','Verpakkingseenheid','Verpackungseinheit','Pack unit'),
-vee:L3('U.E.','V.E.','V.E.','P.U.'),eks:L3('Achat net','IKP netto','EK netto','Net purch.'),uvps:L3('PVC','AVP','UVP','RRP'),
-prices:L3('Prix','Prijzen','Preise','Prices'),min:L3('Premier remplissage minimum','Minimale eerste vulling','Mindest-Erstbestückung','Minimum first fill'),minp:L3('une unité d’emballage par article, prix d’achat net','één verpakkingseenheid per artikel, netto inkoopprijs','eine Verpackungseinheit je Artikel, Netto-EK','one pack unit per item, net purchase price'),
+ek:L3('Prix d’achat net','Netto inkoopprijs','Netto-Einkaufspreis','Net purchase price'),uvp:L3('Prix de vente conseillé','Adviesverkoopprijs','UVP','Recommended retail price'),
+eks:L3('Achat net','IKP netto','EK netto','Net purch.'),uvps:L3('PVC','AVP','UVP','RRP'),
+
 pinfo:L3('Liste du {d}. {n} articles sur {t} ont un prix.','Lijst van {d}. {n} van {t} artikelen hebben een prijs.','Liste vom {d}. {n} von {t} Artikeln haben einen Preis.','List dated {d}. {n} of {t} items have a price.'),
 pdoc:L3('Afficher les prix dans le PDF et le CSV','Prijzen tonen in PDF en CSV','Preise in PDF und CSV zeigen','Show prices in the PDF and CSV'),
 pdocc:L3('Afficher les prix dans le PDF','Prijzen tonen in de PDF','Preise im PDF zeigen','Show prices in the PDF'),

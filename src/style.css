@@ -160,3 +160,5 @@ h1{font-size:20px}.qh{padding:10px 0 8px!important;flex-direction:column;gap:8px
 @media(max-width:700px){.ta{margin:0;width:100%;flex-wrap:wrap}.ta span{width:100%;margin:0 0 4px}.ta button{flex:1;min-width:0;height:48px;padding:0 6px}.ta img{height:auto;width:100%;max-width:92px}.tl img{height:20px}}
 @media(max-height:520px){.ta button{height:44px}}
 .p4 .rw{box-sizing:border-box}.p4 .rw>span{flex:1;min-width:0}.p4 .rw b{flex:none}
+.p4 .rw+.rw{border-top:0;margin-top:0}
+@media(orientation:landscape) and (max-height:900px){.pc canvas{aspect-ratio:640/360;object-fit:contain}.pc dl div{min-height:34px}}
