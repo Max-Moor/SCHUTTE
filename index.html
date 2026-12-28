@@ -1626,9 +1626,9 @@ const BAND=1,SIGN=16,TOP=SIGN+BAND; // au-dessus du rayon, en cellules : panneau
 // panneau de 1 m x 40 cm, un par mètre : logo Kirchhoff et nom de la famille
 let logo;function sign(c,x,title){logo??=(()=>{const[,w,h]=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(LOGO);return{w:+w,h:+h,p:[...LOGO.matchAll(/<path[^>]*>/g)].map(m=>[/fill="([^"]+)"/.exec(m[0])[1],new Path2D(/ d="([^"]+)"/.exec(m[0])[1])])}})();
  c.fillStyle='#b9bdbd';c.fillRect(x+.1,.1,39.8,SIGN-.1);c.fillStyle='#fff';c.fillRect(x+.28,.28,39.44,SIGN-.46);c.fillStyle='#c40018';c.fillRect(x+.28,SIGN-1.28,39.44,1.1);
- const w=22,s=w/logo.w;c.save();c.translate(x+(40-w)/2,2.1);c.scale(s,s);for(const[f,p]of logo.p){c.fillStyle=f;c.fill(p,'evenodd')}c.restore();
- // même corps pour tous les noms ; seuls les plus longs sont réduits
- const F=z=>'600 '+z+'px "Fira Sans",Arial,sans-serif';c.font=F(10);const z=Math.min(5.2,350/c.measureText(title).width);c.font=F(z);c.fillStyle='#1d1d1b';c.textAlign='center';c.textBaseline='alphabetic';c.fillText(title,x+20,9.7+z*.35);c.textAlign='left'}
+ const w=29,s=w/logo.w;c.save();c.translate(x+(40-w)/2,4);c.scale(s,s);for(const[f,p]of logo.p){c.fillStyle=f;c.fill(p,'evenodd')}c.restore();
+ // nom discret, même corps partout
+ const F=z=>'400 '+z+'px "Fira Sans",Arial,sans-serif';c.font=F(10);const z=Math.min(2.7,350/c.measureText(title).width);c.font=F(z);c.fillStyle='#5c6062';c.textAlign='center';c.textBaseline='alphabetic';c.fillText(title,x+20,11.6);c.textAlign='left'}
 const isShelf=f=>f[2]>=18&&f[3]<=4&&/^(D9|DB|BF|A6|F2)/.test(f[4]);
 // tablettes découpées en segments dans le plan : on les réunit par mètre
 function norm(m){if(m.ok)return;m.ok=1;const by={};for(const f of m.f)if(f[3]==2&&f[4]=='D9D9D9'&&f[2]<18){const q=f[1]+'|'+Math.floor(f[0]/40);(by[q]=by[q]||[]).push(f)}
