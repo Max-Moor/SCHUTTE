@@ -870,7 +870,7 @@ for(const k in TX)for(const l in T)T[l][k]=TX[k][l];
 
 const TY={
 tbc:L3('à confirmer','te bevestigen','offen','to be confirmed'),
-hsub:L3('Choisissez vos familles de produits et découvrez votre rayon en 3D, à l’échelle.','Kies uw productfamilies en ontdek uw schap in 3D, op schaal.','Wählen Sie Ihre Produktgruppen und sehen Sie Ihr Regal maßstabsgetreu in 3D.','Choose your product ranges and see your shelf in 3D, to scale.'),
+hsub:L3('Choisissez vos familles de produits et découvrez votre futur rayon en 3D.','Kies uw productfamilies en ontdek uw toekomstige schap in 3D.','Wählen Sie Ihre Produktgruppen und entdecken Sie Ihr zukünftiges Regal in 3D.','Choose your product ranges and discover your future shelf in 3D.'),
 qlen:L3('Combien de mètres avez-vous à disposition ?','Hoeveel meter hebt u ter beschikking?','Wie viele Meter stehen Ihnen zur Verfügung?','How many metres do you have available?'),
 qlenp:L3('Touchez la longueur de rayon réservée à votre assortiment sanitaire technique.','Tik op de schaplengte die u voorziet voor uw technisch sanitair assortiment.','Tippen Sie auf die Regallänge für Ihr technisches Sanitärsortiment.','Tap the shelf length set aside for your technical plumbing assortment.'),
 qrayp:L3('Touchez une famille pour la voir de près.','Tik op een familie om ze van dichtbij te zien.','Gruppe antippen, um sie nah zu sehen.','Tap a range to see it up close.'),
