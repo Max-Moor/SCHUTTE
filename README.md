@@ -50,7 +50,7 @@ Les listes sont dans le site, **chiffrées** (`src/prix-chiffres.json`), une cl�
 - **Espace commercial** : le code ouvre toutes les listes sur l'appareil. On y prépare un rendez-vous (type de client, nom, magasin), on envoie un questionnaire, on contrôle les prix (Excel). « Commencer et verrouiller l'écran » ne garde que les prix de ce client.
 - **Lien client** : ne porte que la clé de son type. **Fichier client** : même outil en un fichier, avec sa seule liste.
 - Mise à jour : `CODE="…" python3 outils/prix.py gen=LISTE_FR.xlsx meno=LISTE_FR.xlsx pro=LISTE_FR.xlsx` (`pip install openpyxl cryptography`), puis `construire.py`. Avec le même code, les liens déjà envoyés restent valables. Le code ne doit jamais figurer dans ce dépôt.
-- Quantité de première commande : colonne U.E. des listes (`src/quantites.json`), une fois par article.
+- Quantité de première commande : colonne U.E. des listes (`src/quantites.json`), comptée à chaque position du plan. Un article absent des listes s'affiche « à confirmer ».
 
 ## E-mail et données personnelles
 
