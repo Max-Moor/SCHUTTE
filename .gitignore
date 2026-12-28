@@ -3,3 +3,8 @@ node_modules/
 *.xlsx
 *.pdf
 __pycache__/
+
+# listes de prix : jamais dans ce dépôt public
+*.xlsx
+*.xls
+*.csv

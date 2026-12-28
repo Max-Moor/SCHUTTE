@@ -1,6 +1,6 @@
 # Kirchhoff | Planification de rayon
 
-Outil de composition de rayons sanitaires pour tablette, en français, néerlandais et allemand.
+Outil de composition de rayons sanitaires pour tablette, en français, néerlandais, allemand et anglais.
 
 Cinq étapes, la vue 3D toujours au-dessus :
 
@@ -12,7 +12,8 @@ Cinq étapes, la vue 3D toujours au-dessus :
 
 - Toucher un rayon en 3D l'ouvre seul, toucher un produit affiche sa photo et sa fiche.
 - Dans le zoom, « Comparer les tailles » montre les autres versions de la famille, plus petites ou plus grandes.
-- Chaque mètre porte un panneau au logo Kirchhoff de 1 m x 40 cm (`sign` dans `src/rayon.js`).
+- Chaque mètre porte un panneau de 1 m x 40 cm avec le logo Kirchhoff et le nom de la famille (`sign` dans `src/rayon.js`).
+- Type de client (Standard, Meno, ProCoop) : choisi à l'étape 1, rappelé par son logo.
 - « Chercher un produit » couvre tout le catalogue et dit dans quel rayon il se trouve.
 - « Annuler » revient en arrière, « Réinitialiser les rayons » vide tout sauf la longueur et le client.
 - Les projets s'enregistrent automatiquement sur l'appareil.
@@ -31,6 +32,7 @@ Prévu pour tablette, ordinateur et téléphone, dans les deux sens. À la souri
 | `src/app.js` | Calcul du métrage, interface, documents |
 | `src/produits.js` | Illustrations des produits, d'après leur désignation |
 | `src/photos.js` | Chargement des photos |
+| `src/prix.js` | Lecture des listes de prix Excel, sur l'appareil |
 | `src/rayon.js`, `src/vue3d.js` | Rayon vu de face et en perspective |
 | `src/style.css` | Apparence |
 | `src/data.json` | Articles et positions, générés depuis les plans Excel |
@@ -39,7 +41,11 @@ Après une modification : `python3 outils/construire.py` (régénère `index.htm
 
 Si les plans Excel changent : `pip install openpyxl`, puis `python3 outils/extraire.py "dossier des plans"`, puis `python3 outils/construire.py`. L'extraction affiche les anomalies trouvées.
 
-Photos : `src/photos.json` contient les photos des catalogues Kirchhoff, rattachées aux numéros d'article.
+Photos et désignations en quatre langues : `python3 outils/photos_offres.py OFFER_SHEET_DE.xlsx LISTE_FR.xlsx LISTE_NL.xlsx LISTE_DE.xlsx LISTE_EN.xlsx` (`pip install openpyxl opencv-python pillow`). À relancer après `extraire.py`. Les articles sont reliés par code EAN.
+
+## Prix
+
+Aucun prix n'est dans ce dépôt ni dans le site, qui sont publics. Dans « Menu », « Listes de prix », on choisit le fichier Excel Kirchhoff de chaque type de client : il est lu et gardé uniquement sur l'appareil. Un fichier chargé au mauvais endroit est refusé. Le questionnaire client ne montre aucun prix.
 
 Test du moteur : `node tests/moteur.js`.
 

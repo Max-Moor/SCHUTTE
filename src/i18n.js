@@ -843,3 +843,20 @@ KW:L3('Quel rayon PEHD pour l’eau froide ?','Welk HDPE-schap voor koud water?'
 WC:L3('Un rayon de réservoirs et raccordements WC ?','Een schap met wc-spoelbakken en aansluitingen?','Ein Regal für WC-Spülkästen und Anschlüsse?','A bay of toilet cisterns and connectors?'),
 RB:L3('Un rayon complet de fixation de tubes ?','Een volledig schap voor buisbevestiging?','Ein komplettes Regal für Rohrbefestigung?','A complete pipe fixings bay?'),
 RS:L3('Quels tubes et barres ?','Welke buizen en stangen?','Welche Rohre und Stangen?','Which pipes and rods?')};
+
+const TX={
+gen:L3('Standard','Standaard','Standard','Standard'),tar:L3('Type de client','Type klant','Kundentyp','Customer type'),
+ek:L3('Prix d’achat net','Netto inkoopprijs','Netto-Einkaufspreis','Net purchase price'),uvp:L3('Prix de vente conseillé','Adviesverkoopprijs','UVP','Recommended retail price'),ve:L3('Unité d’emballage','Verpakkingseenheid','Verpackungseinheit','Pack unit'),
+vee:L3('U.E.','V.E.','V.E.','P.U.'),eks:L3('Achat net','IKP netto','EK netto','Net purch.'),uvps:L3('PVC','AVP','UVP','RRP'),
+prices:L3('Prix','Prijzen','Preise','Prices'),min:L3('Premier remplissage minimum','Minimale eerste vulling','Mindest-Erstbestückung','Minimum first fill'),minp:L3('une unité d’emballage par article, prix d’achat net','één verpakkingseenheid per artikel, netto inkoopprijs','eine Verpackungseinheit je Artikel, Netto-EK','one pack unit per item, net purchase price'),
+pinfo:L3('Liste du {d}. {n} articles sur {t} ont un prix.','Lijst van {d}. {n} van {t} artikelen hebben een prijs.','Liste vom {d}. {n} von {t} Artikeln haben einen Preis.','List dated {d}. {n} of {t} items have a price.'),
+pdoc:L3('Afficher les prix dans le PDF et le CSV','Prijzen tonen in PDF en CSV','Preise in PDF und CSV zeigen','Show prices in the PDF and CSV'),
+nopx:L3('Aucune liste de prix {c} sur cet appareil.','Geen prijslijst {c} op dit toestel.','Keine Preisliste {c} auf diesem Gerät.','No {c} price list on this device.'),
+pload:L3('Charger la liste','Lijst laden','Liste laden','Load list'),prep:L3('Remplacer','Vervangen','Ersetzen','Replace'),plists:L3('Listes de prix','Prijslijsten','Preislisten','Price lists'),
+plistp:L3('Choisissez le fichier Excel Kirchhoff de chaque type de client. Les prix restent sur cet appareil et ne sont jamais envoyés au client avec le questionnaire.','Kies het Excel-bestand van Kirchhoff voor elk type klant. De prijzen blijven op dit toestel en worden nooit met de vragenlijst naar de klant gestuurd.','Wählen Sie für jeden Kundentyp die Kirchhoff-Exceldatei. Die Preise bleiben auf diesem Gerät und werden nie mit dem Fragebogen an den Kunden gesendet.','Choose the Kirchhoff Excel file for each customer type. Prices stay on this device and are never sent to the customer with the questionnaire.'),
+plok:L3('Liste du {d}, {n} articles','Lijst van {d}, {n} artikelen','Liste vom {d}, {n} Artikel','List dated {d}, {n} items'),plno:L3('Aucune liste','Geen lijst','Keine Liste','No list'),
+pread:L3('Lecture du fichier…','Bestand wordt gelezen…','Datei wird gelesen…','Reading file…'),pdone:L3('{n} prix chargés','{n} prijzen geladen','{n} Preise geladen','{n} prices loaded'),
+pwrong:L3('Ce fichier est la liste {c}, pas {g}. Rien n’a été chargé.','Dit bestand is de lijst {c}, niet {g}. Er is niets geladen.','Diese Datei ist die Liste {c}, nicht {g}. Es wurde nichts geladen.','This file is the {c} list, not {g}. Nothing was loaded.'),
+pbad:L3('Fichier non reconnu. Il faut la liste de prix Kirchhoff au format .xlsx.','Bestand niet herkend. Kies de Kirchhoff-prijslijst in .xlsx.','Datei nicht erkannt. Bitte die Kirchhoff-Preisliste als .xlsx wählen.','File not recognised. Choose the Kirchhoff price list in .xlsx format.'),
+pfull:L3('Mémoire de l’appareil pleine.','Geheugen van het toestel vol.','Gerätespeicher voll.','Device storage is full.')};
+for(const k in TX)for(const l in T)T[l][k]=TX[k][l];
