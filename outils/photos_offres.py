@@ -5,6 +5,7 @@ import sys,re,io,json,base64,zipfile,os
 from xml.etree import ElementTree as E
 import numpy as np,cv2,openpyxl
 from PIL import Image
+from noms import propre
 S=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src');N='{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 key=lambda s:re.sub(r'\W','',str(s or '')).upper()
 def images(f): # photos « dans la cellule » : cellule > métadonnées > valeur enrichie > fichier
@@ -54,6 +55,7 @@ def main(sheet,*L):
         elif a in old['a']:M[a]=add('old%d'%old['a'][a],base64.b64decode(old['p'][old['a'][a]]));keep+=1
         else:miss.append(a)
         n=[t.get(e,'') for t in T] if e else []
+        if any(n):n[0]=propre(n[0])
         if any(n):v['n']=n
         else:v.pop('n',None)
     J=lambda o,f:json.dump(o,open(S+'/'+f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

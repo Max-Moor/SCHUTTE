@@ -9,7 +9,9 @@ let logo;function sign(c,x,title){logo??=(()=>{const[,w,h]=/viewBox="0 0 ([\d.]+
  const F=z=>'400 '+z+'px "Fira Sans",Arial,sans-serif';c.font=F(10);const z=Math.min(2.7,350/c.measureText(title).width);c.font=F(z);c.fillStyle='#5c6062';c.textAlign='center';c.textBaseline='alphabetic';c.fillText(title,x+20,11.6);c.textAlign='left'}
 const isShelf=f=>f[2]>=18&&f[3]<=4&&/^(D9|DB|BF|A6|F2)/.test(f[4]);
 // tablettes découpées en segments dans le plan : on les réunit par mètre
-function norm(m){if(m.ok)return;m.ok=1;const by={};for(const f of m.f)if(f[3]==2&&f[4]=='D9D9D9'&&f[2]<18){const q=f[1]+'|'+Math.floor(f[0]/40);(by[q]=by[q]||[]).push(f)}
+// pas de code couleur pour les flexibles : les bandes du plan Installation sont ignorées
+const flex=m=>/^IN\d/.test(m.c[0]),teinte=c=>!/^(D9|DB|F2|F8|BF|A6|59|7F|80|GR)/.test(c);
+function norm(m){if(m.ok)return;m.ok=1;if(flex(m))m.f=m.f.filter(f=>!teinte(f[4]));const by={};for(const f of m.f)if(f[3]==2&&f[4]=='D9D9D9'&&f[2]<18){const q=f[1]+'|'+Math.floor(f[0]/40);(by[q]=by[q]||[]).push(f)}
  for(const q in by)if(by[q].reduce((a,f)=>a+f[2],0)>=28){const[y,u]=q.split('|').map(Number);m.f=m.f.filter(f=>!by[q].includes(f));m.f.push([u*40,y,40,2,'D9D9D9'])}}
 function onShelf(m,i){if(i[5])return true;const b=i[2]+i[4];return m.f.some(f=>isShelf(f)&&f[1]>=b-1&&f[1]<=b+2&&f[0]<i[1]+i[3]&&f[0]+f[2]>i[1])}
 // « lie » : produit couché sur toute sa longueur ; « pipe » : long tube debout

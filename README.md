@@ -7,13 +7,13 @@ Cinq étapes, la vue 3D toujours au-dessus :
 1. **Longueur** : on touche une règle graduée de 1 à 23 m.
 2. **Familles** : on coche ce qu'on veut vendre. Le rayon se répartit tout seul sur la longueur (`compose` dans `src/app.js`).
 3. **Mètres** : on choisit la longueur et l'assortiment de chaque famille. « Répartir automatiquement » remet le compte juste.
-4. **Rayon** : vue d'ensemble. On ouvre une famille de près, on la déplace, ou « Modifier » pour changer son assortiment ou la retirer.
-5. **Terminer** : client, synthèse PDF, dossier complet, liste CSV, e-mail.
+4. **Rayon** : vue d'ensemble. On ouvre une famille de près, ou « Modifier » pour changer son assortiment ou la retirer.
+5. **Terminer** : client, vue d'ensemble PDF, dossier complet chiffré, liste CSV, e-mail avec le PDF joint.
 
 - Toucher un rayon en 3D l'ouvre seul, toucher un produit affiche sa photo et sa fiche.
 - Dans le zoom, « Comparer les tailles » montre les autres versions de la famille, plus petites ou plus grandes.
 - Chaque mètre porte un panneau de 1 m x 40 cm avec le logo Kirchhoff et le nom de la famille (`sign` dans `src/rayon.js`).
-- Type de client (Standard, Meno, ProCoop) : choisi à l'étape 1, rappelé par son logo.
+- « Présenter » : vue de face, on avance avec les flèches, la glissière ou le doigt.
 - « Chercher un produit » couvre tout le catalogue et dit dans quel rayon il se trouve.
 - « Annuler » revient en arrière, « Réinitialiser les rayons » vide tout sauf la longueur et le client.
 - Les projets s'enregistrent automatiquement sur l'appareil.
@@ -43,13 +43,18 @@ Si les plans Excel changent : `pip install openpyxl`, puis `python3 outils/extra
 
 Photos et désignations en quatre langues : `python3 outils/photos_offres.py OFFER_SHEET_DE.xlsx LISTE_FR.xlsx LISTE_NL.xlsx LISTE_DE.xlsx LISTE_EN.xlsx` (`pip install openpyxl opencv-python pillow`). À relancer après `extraire.py`. Les articles sont reliés par code EAN.
 
-## Prix
+## Prix et espace commercial
 
-Les listes Standard et Meno sont dans le site (`src/prix.json`), donc publiques. Mise à jour : `python3 outils/prix.py gen=LISTE.xlsx meno=LISTE.xlsx pro=LISTE.xlsx`, puis `construire.py`. Sur un appareil, « Menu », « Listes de prix » permet aussi de remplacer une liste sans toucher au site ; un fichier chargé au mauvais endroit est refusé. La quantité de première commande est la colonne U.E. des listes, comptée une fois par article. Le questionnaire montre au client les prix du type choisi à l'envoi.
+Les listes sont dans le site, **chiffrées** (`src/prix-chiffres.json`), une clé par type de client. Sans code, le site montre les quantités, pas les prix.
 
-## Questionnaire client
+- **Espace commercial** : le code ouvre toutes les listes sur l'appareil. On y prépare un rendez-vous (type de client, nom, magasin), on envoie un questionnaire, on contrôle les prix (Excel). « Commencer et verrouiller l'écran » ne garde que les prix de ce client.
+- **Lien client** : ne porte que la clé de son type. **Fichier client** : même outil en un fichier, avec sa seule liste.
+- Mise à jour : `CODE="…" python3 outils/prix.py gen=LISTE_FR.xlsx meno=LISTE_FR.xlsx pro=LISTE_FR.xlsx` (`pip install openpyxl cryptography`), puis `construire.py`. Avec le même code, les liens déjà envoyés restent valables. Le code ne doit jamais figurer dans ce dépôt.
+- Quantité de première commande : colonne U.E. des listes (`src/quantites.json`), une fois par article.
 
-« Envoyer le questionnaire à un client » crée un lien personnel. Le client répond, puis « Envoyer la sélection » prépare un e-mail avec le résumé et un lien de retour, qui rouvre sa composition dans l'outil. Tout est contenu dans les liens : rien n'est stocké sur un serveur. Si l'adresse du site change, modifier `SITE` dans `src/app.js`.
+## E-mail et données personnelles
+
+Rien n'est envoyé à un serveur. L'e-mail s'ouvre dans la messagerie de l'utilisateur : partage avec le PDF joint sur tablette et téléphone, brouillon `.eml` avec le PDF joint sur ordinateur. Objet : `KIRCHHOFF - client - magasin / lieu - métrage - …`. Chez le client, nom et contact ne sont pas enregistrés sur l'appareil. Chez le commercial, les projets restent sur son appareil. Si l'adresse du site change, modifier `SITE` dans `src/app.js`.
 
 ## Règles métier
 
@@ -58,7 +63,9 @@ Les listes Standard et Meno sont dans le site (`src/prix.json`), donc publiques.
 - Les ensembles (AB2 + AB3, IN6 à IN9…) sont indivisibles.
 - Les documents sortent si la composition ne dépasse pas la longueur disponible. S'il reste de la place, l'outil le signale.
 - Les illustrations, les emballages et les profondeurs sont indicatifs. Les positions et largeurs viennent des plans.
-- L'ordre de priorité des suggestions est provisoire : il ne repose pas sur des chiffres de vente. Il se change dans « Réglages ».
+- Ordre d'implantation (réunion du 28/12/2026) : Installation, Évacuation, WC, Chauffage, Laiton, Cuivre à souder, Cuivre à sertir, Multicouche, Galvanisé, PEHD, Fixation de tubes, Tubes et barres. C'est l'ordre de `CATS` dans `src/i18n.js`.
+- Si « Fixation de tubes » est cochée, les modules combinés (chauffage + fixation, cuivre + fixation) sont remplacés par leur version simple.
+- Quand la place manque, `PK` dans `src/app.js` dit quelles familles passent en premier. Il ne repose pas sur des chiffres de vente.
 
 ## À vérifier avec le siège
 
