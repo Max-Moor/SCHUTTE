@@ -60,4 +60,4 @@ def main(sheet,*L):
         # absent des listes : la désignation déjà traduite dans data.json est gardée
     J=lambda o,f:json.dump(o,open(S+'/'+f,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     J({'p':P,'a':M},'photos.json');J(D,'data.json');print(len(M),'articles avec photo,',len(P),'images, reprises des catalogues :',keep,', sans photo :',miss,', nommés :',sum('n' in v for v in D['a'].values()),os.path.getsize(S+'/photos.json'))
-main(*sys.argv[1:])
+if __name__=="__main__":main(*sys.argv[1:])
