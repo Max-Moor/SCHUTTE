@@ -69,7 +69,7 @@ Rien n'est envoyé à un serveur. L'e-mail s'ouvre dans la messagerie de l'utili
 
 ## À vérifier avec le siège
 
-- HZ1 nouvel assortiment, position 52 : numéro d'article provisoire et code-barres manquant.
+- HZ1 nouvel assortiment, position 52 : numéro d'article provisoire et code EAN manquant.
 - MSV2 : codes-barres contradictoires pour 988717155 et 988722155.
 - VZ2/VZ3 : position 22 notée « 2 » sur le plan (corrigée ici).
 
