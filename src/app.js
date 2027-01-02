@@ -145,12 +145,15 @@ function paint0(cv,k,p,hc){const f=frontOf(k,p);let src=f.cv,w=f.cv.width,h=f.H*
  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h,0,0,cv.width,cv.height)}
 const ic=(d,s=20)=>`<svg viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
 const IC={pres:'M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5',zoom:'M8.5 2.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M13 13l5 5M8.5 6v5M6 8.5h5',find:'M8.5 2.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M13 13l5 5',undo:'M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H7',menu:'M2 5h16M2 10h16M2 15h16',back:'M12 4l-6 6 6 6',next:'M8 4l6 6-6 6',ok:'M4 10.5l4 4 8-9'};
-let home=true,demo,gate=!INV&&!got;
+// lien SCHÜTTE envoyé à un client : #s=<mètres>[s]-<langue>
+const LS=/^#s=([1-6])(s?)-(fr|nl|de|en)$/.exec(location.hash);if(LS)cfg.lang=LS[3];
+let home=true,demo,gate=!INV&&!got&&!LS;
+const SK=Schutte({t,lang:()=>cfg.lang,toast:m=>toast(m),langs:(a,b)=>langs(a,b),ic,IC,esc,euro,SITE,logo:SCHLOGO,lien:!!LS,prix:()=>Prix.schutte(),ouvre:c=>Prix.unlock(c),saveFile:(a,b)=>saveFile(a,b),eml:m=>eml(m),gate:()=>X.gate()});
 // entrée : choix de la marque. Les liens et fichiers envoyés aux clients ouvrent directement Kirchhoff
-function gateView(){const e=$('#gt');e.hidden=!gate;$('#app').inert=gate;if(!gate){e.innerHTML='';return}document.documentElement.lang=cfg.lang;document.title='SCHÜTTE | KIRCHHOFF';
+function gateView(){const e=$('#gt');e.hidden=!gate;$('#app').inert=gate||SK.ouvert;if(!gate){e.innerHTML='';return}document.documentElement.lang=cfg.lang;document.title='SCHÜTTE | KIRCHHOFF';
  e.innerHTML=`<header>${langs('g',1)}</header><h1>${t('gtitle')}</h1><div><button id="g-s" data-a="brand" data-v="s"><img src="${SCHUTTE}" alt="SCHÜTTE"><span>${t('gs')}${ic(IC.next,22)}</span></button><button id="g-k" data-a="brand" data-v="k">${LOGO}<span>${t('gk')}${ic(IC.next,22)}</span></button></div>`}
 const app=$('#app');
-function render(){gateView();if(gate)return;dedup(st.sel);persist();if(!sum()&&st.s>2)st.s=st.len?2:1;app.classList.toggle('home',home);app.dataset.s=st.s;document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();if(home)return homeView();$('#hm').innerHTML='';stage();strip();panel();foot()}
+function render(){gateView();if(gate)return;if(SK.ouvert){store.set(K+'cfg',cfg);return SK.langue()}dedup(st.sel);persist();if(!sum()&&st.s>2)st.s=st.len?2:1;app.classList.toggle('home',home);app.dataset.s=st.s;document.documentElement.lang=cfg.lang;document.title='Kirchhoff | '+t('sub');head();if(home)return homeView();$('#hm').innerHTML='';stage();strip();panel();foot()}
 const langs=(p,l)=>`<div class="lg" role="group" aria-label="Langue, taal, Sprache, language">${li.map(x=>`<button id="${p}-${x}" data-a="lang" data-v="${x}" aria-pressed="${x==cfg.lang}">${l?{fr:'Français',nl:'Nederlands',de:'Deutsch',en:'English'}[x]:x.toUpperCase()}</button>`).join('')}</div>`;
 const can=s=>s==1||(s==2?!!(st.len||st.total):sum()>0);
 function head(){$('#hd').innerHTML=`<button class="lo" id="lo" data-a="home" aria-label="${t('home')}">${LOGO}</button><nav class="ix" aria-label="${t('steps')}">${[1,2,3,4,5].map(s=>`<button id="s-${s}" data-a="go" data-v="${s}" ${s==st.s?'aria-current="step"':''} class="${s<st.s&&can(s)?'ok':''}" ${can(s)?'':'disabled'}><i>${s<st.s&&can(s)?ic(IC.ok,14):s}</i><span>${t('st'+s)}</span></button>`).join('')}</nav>${langs('l')}${INV?'':`<button class="mn" id="bm" data-a="menu">${ic(IC.menu)}<span>${t('menu')}</span></button>`}`}
@@ -317,7 +320,7 @@ async function clientFile(){let h='';try{h=await(await fetch(location.href.split
  h=h.replace(R,()=>'<script>const PRIXC=null,ENS='+JSON.stringify(E).replace(/</g,'\\u003c')+';<\/script>');
  saveFile(`Kirchhoff rayon sanitaire ${inv.n||tarN(inv.g)}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]/g,'').trim()+'.html',new Blob([h],{type:'text/html'}))}
 const dfmt=d=>{const p=String(d||'').split('-');return p.length==3?p[2]+'/'+p[1]+'/'+p[0]:''};
-const TO=$('#toast');let tm;function toast(s){const e=TO;(dlg.open?dlg:document.body).append(e);e.textContent=s;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3000)}
+const TO=$('#toast');let tm;function toast(s){const e=TO;(document.querySelector('dialog[open]')||document.body).append(e);e.textContent=s;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3000)}
 /* ---------- exports ---------- */
 const fname=x=>(`Kirchhoff rayon ${st.client||''} ${sum()} m ${st.date}`).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]/g,'').replace(/ +/g,' ').trim()+x;
 async function saveFile(name,blob){
@@ -380,7 +383,7 @@ const focusFam=i=>{if(!v3||mode!='3d'||v3.len<4)return;const l=[...v3.map.values
 const recalc=(ids,lock)=>{const b={...st.sel};setSel(ids,lock);return IDS.filter(i=>b[i]&&st.sel[i]&&met(b[i])!=met(st.sel[i]))};
 function choose(id,k){snap();st.man[id]=1;st.sel[id]=k;dedup(st.sel);st.f=id} // choix à la main : les autres familles ne bougent pas
 const X={
- gate(){unsolo();gate=true;home=true;render();$('#g-k').focus()},brand(b){if(b.dataset.v=='s')return toast(t('gsoon'));gate=false;home=true;render();$('#go')?.focus()},
+ gate(){unsolo();gate=true;home=true;render();$('#g-k').focus()},brand(b){gate=false;if(b.dataset.v=='s'){gateView();return SK.ouvrir()}home=true;render();$('#go')?.focus()},
  home(){unsolo();home=true;render()},resume(){home=false;foc=null;v3&&(v3.len=0);render()},
  go(b){const s=+b.dataset.v;if(!can(s))return;const id=b.id;if(st.s==2||st.s==3)st.f='';ed='';st.s=s;foc=null;if(v3)v3.touched=false;render();$('#pa').scrollTop=0;if(v3&&mode=='3d'){v3.size();v3.fit()}const n=$('#'+(id=='fw'&&$('#fw')?'fw':id=='bk'?'bk':'s-'+s));n&&!n.disabled&&n.focus({preventScroll:true})},
  len(b){snap();const d=+b.dataset.d;st.total=d?Math.min(MAX,Math.max(1,(st.total||(d>0?0:1))+d)):+b.dataset.v;if(!d&&!st.total)st.man={};st.len=1;if(sum())recalc(picked());keep(b,render)},
@@ -431,7 +434,7 @@ addEventListener('hashchange',()=>{const h=readHash();if(h&&!(INV&&h.t=='c'&&IID
 document.addEventListener('change',e=>{if(e.target.dataset.px&&e.target.files[0])return pxLoad(e.target.dataset.px,e.target.files[0]);const f=e.target.dataset.f;if(f){choose(f,e.target.value);foc=null;keep(e.target,render)}});
 {const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=1816;c.height=200;c.getContext('2d').drawImage(i,0,0,1816,200);logoPng=c.toDataURL('image/png')};i.src='data:image/svg+xml;base64,'+btoa(LOGO.replace('<svg ','<svg width="1816" height="200" '))}
 for(const g in LOGOS){const i=new Image;i.onload=()=>tarPng[g]={d:LOGOS[g],w:i.width,h:i.height};i.src=LOGOS[g]}
-window.KR={solve,compose,advise,sum,met,CATS,get st(){return st},set st(v){st=v},cfg,render,makePDF,csvText,mailText,tips,get v3(){return v3}};
-const start=async()=>{try{await Prix.init(INV)}catch{}try{v3=new Vue3D($('#v3'),touch3)}catch(e){mode='f'}if(got)home=false;render();if(got)toast(t('got'))};
+window.KR={SK,solve,compose,advise,sum,met,CATS,get st(){return st},set st(v){st=v},cfg,render,makePDF,csvText,mailText,tips,get v3(){return v3}};
+const start=async()=>{try{await Prix.init(INV)}catch{}try{v3=new Vue3D($('#v3'),touch3)}catch(e){mode='f'}if(got)home=false;if(LS){gateView();return SK.ouvrir({n:+LS[1],h:!LS[2]})}render();if(got)toast(t('got'))};
 Promise.race([Promise.all(['400','500','600'].map(w=>document.fonts.load(w+' 16px "Fira Sans"'))),new Promise(r=>setTimeout(r,1500))]).then(start,start);
 }

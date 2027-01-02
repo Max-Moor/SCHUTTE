@@ -1,3 +1,15 @@
+# Configurateur de rayons SCHÜTTE et KIRCHHOFF
+
+À l'ouverture, on choisit la marque. **SCHÜTTE** : mur de robinetterie de 1 à 6 m. **KIRCHHOFF** : installation sanitaire (suite de ce document).
+
+## Programme SCHÜTTE
+
+- `src/schutte.js` : écrans, mur 3D, fiche produit en situation (évier, lavabo, douche, baignoire), recherche, PDF, liste Excel, e-mail, lien client (`#s=5-fr`, `#s=5s-fr` sans Hansgrohe).
+- `src/robinets.js` : modèles 3D reconstitués d'après photo et déclinaisons de finition, pour les articles sans fichier 3D du fabricant.
+- `schutte-donnees.js` : articles, photos, plans et modèles légers, produit par `outils/schutte.py`. Aucun prix dans ce fichier.
+- `modeles/` : modèles détaillés, chargés quand on regarde un mètre ou un produit.
+- Les prix nets et conseillés sont chiffrés dans `src/prix-chiffres.json` et ne s'affichent qu'avec le code commercial.
+
 # Kirchhoff | Planification de rayon
 
 Outil de composition de rayons sanitaires pour tablette, en français, néerlandais, allemand et anglais.
