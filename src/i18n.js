@@ -907,5 +907,7 @@ goL:L3('Vers la gauche','Naar links','Nach links','To the left'),goR:L3('Vers la
 backp:L3('Présentation','Presentatie','Präsentation','Presentation'),backm:L3('Tout le mètre','Hele meter','Ganzer Meter','Whole metre'),metof:L3('Mètre {n} sur {t}','Meter {n} van {t}','Meter {n} von {t}','Metre {n} of {t}'),
 phint:L3('Touchez un mètre pour le voir de près','Tik op een meter om die van dichtbij te zien','Tippen Sie auf einen Meter, um ihn aus der Nähe zu sehen','Tap a metre to see it up close'),pzoom:L3('Zoomer sur ce mètre','Inzoomen op deze meter','Diesen Meter vergrößern','Zoom in on this metre'),
 hint:L3('Touchez un produit pour sa fiche, glissez pour vous déplacer','Tik op een product voor de fiche, sleep om te bewegen','Tippen Sie auf ein Produkt für Details, ziehen Sie zum Bewegen','Tap a product for details, drag to move around'),
+gtitle:L3('Que voulez-vous planifier ?','Wat wilt u plannen?','Was möchten Sie planen?','What would you like to plan?'),gs:L3('Mitigeurs et douches','Kranen en douches','Armaturen und Brausen','Taps and showers'),gk:L3('Installation sanitaire','Sanitaire installatie','Sanitärinstallation','Plumbing installation'),
+gswap:L3('Changer de marque','Ander merk','Marke wechseln','Change brand'),gsoon:L3('Le programme SCHÜTTE est en préparation','Het SCHÜTTE-programma is in voorbereiding','Das SCHÜTTE-Programm ist in Vorbereitung','The SCHÜTTE planner is being prepared'),
 metre:L3('Mètre {n}','Meter {n}','Meter {n}','Metre {n}')};
 for(const k in TY)for(const l in T)T[l][k]=TY[k][l];
