@@ -20,7 +20,7 @@ open(p+'/index.html','w',encoding='utf8').write('<!doctype html>\n<html lang="fr
 print(os.path.getsize(p+'/index.html'))
 # COMPLET=fichier.html : version en un seul fichier, données SCHÜTTE comprises (les modèles détaillés viennent du site)
 if os.environ.get('COMPLET'):
-    h=open(p+'/index.html',encoding='utf8').read();i=h.index('<div id="gt"');open(os.environ['COMPLET'],'w',encoding='utf8').write(h[:i]+S(r('schutte-donnees.js'))+h[i:])
+    h=open(p+'/index.html',encoding='utf8').read();i=h.rindex('</body>');open(os.environ['COMPLET'],'w',encoding='utf8').write(h[:i]+S(r('schutte-donnees.js'))+h[i:])
 import hashlib
 v=hashlib.sha1(open(p+'/index.html','rb').read()).hexdigest()[:10]
 open(p+'/sw.js','w').write("""const C='rayons-%s',F=['./','index.html','manifest.webmanifest','icone-192.png','icone-512.png','schutte-donnees.js'];
