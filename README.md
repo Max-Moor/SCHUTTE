@@ -4,7 +4,9 @@
 
 ## Programme SCHÜTTE
 
-- `src/schutte.js` : écrans, mur 3D, fiche produit en situation (évier, lavabo, douche, baignoire), recherche, PDF, liste Excel, e-mail, lien client (`#s=5-fr`, `#s=5s-fr` sans Hansgrohe).
+- `src/schutte.js` : écrans, mur 3D, fiche produit en situation (évier, lavabo, douche, baignoire), recherche, PDF, liste Excel, e-mail, lien client (`#s=5-fr`, `#s=5s-fr` sans Hansgrohe, `#s=2b-fr` rayon bas). Cotes du meuble : `BH` (2,50 m) et `BB` (1,60 m).
+- `outils/droite.mjs` : tourne les manettes latérales à droite, bec face au client.
+- `outils/codes.py` : codes d'accès par client, chacun n'ouvre qu'une liste de prix.
 - `src/robinets.js` : modèles 3D reconstitués d'après photo et déclinaisons de finition, pour les articles sans fichier 3D du fabricant.
 - `schutte-donnees.js` : articles, photos, plans et modèles légers, produit par `outils/schutte.py`. Aucun prix dans ce fichier.
 - `modeles/` : modèles détaillés, chargés quand on regarde un mètre ou un produit.

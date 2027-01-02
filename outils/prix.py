@@ -33,6 +33,7 @@ for a in sys.argv[1:]:
             p[nr]=[x[g],x.get('uvp')];aud.setdefault('c'+nr,[nr,(A[nr].get('n') or [A[nr]['d']])[0],nr,x.get('uvp'),{}])[4][g]=x[g]
             if x.get('ue'):Q[nr]=x['ue']
     out['l'][g]=enc(g,{'d':d,'p':p});print(g,d,len(p),'articles dans les rayons')
-if old.get('c'):out['c']=old['c'] # prix SCHÜTTE, voir schutte.py
+for k in'cdq':
+    if old.get(k):out[k]=old[k] # prix SCHÜTTE (schutte.py) et codes clients (codes.py)
 out['a']=enc('audit',list(aud.values()))
 json.dump(out,open(F,'w'),separators=(',',':'));json.dump(Q,open(S+'/quantites.json','w'),separators=(',',':'));print(os.path.getsize(F),len(aud),'articles contrôlés')

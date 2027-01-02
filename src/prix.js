@@ -12,10 +12,15 @@ async function init(link){if(E){if(E.p)open[E.g]=E.p;return}if(link){if(link.q)a
  const k=keys();full=!!k.f;await Promise.all(G.map(g=>tryOpen(g,k[g])));if(full&&k.audit)try{audit=await dec(X.a,k.audit)}catch{}}
 async function unlock(code){const c=code.toUpperCase().replace(/[^A-Z0-9]/g,''),T=new TextEncoder();if(!X||c.length<10)return false;const m=await crypto.subtle.importKey('raw',T.encode(c),'PBKDF2',false,['deriveBits']),M=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b2(X.s),iterations:X.n},m,256));
  const K={f:1};for(const t of[...G,'audit']){const h=T.encode(t),u=new Uint8Array(32+h.length);u.set(M);u.set(h,32);K[t]=b1(new Uint8Array(await crypto.subtle.digest('SHA-256',u)).slice(0,16))}
- try{audit=await dec(X.a,K.audit)}catch{return false}
+ let A0;try{A0=await dec(X.a,K.audit)}catch{return client(M)}audit=A0;
  try{localStorage.setItem(KK,JSON.stringify(K))}catch{}full=true;await Promise.all(G.map(g=>tryOpen(g,K[g])));return true}
 // prix SCHÜTTE : même clé que le contrôle des prix, réservée à l'espace commercial
-async function schutte(){const k=keys();if(!full||!k.audit||!X?.c)return null;try{return await dec(X.c,k.audit)}catch{return null}}
+async function serie(){const k=keys();if(!full||!k.audit||!X?.q)return null;try{return await dec(X.q,k.audit)}catch{return null}}
+async function schutte(){if(!X?.c)return null;const k=full?(await serie())?.ek:keys().ek;if(!k)return null;try{return await dec(X.c,k)}catch{return null}}
+// code client : il n'ouvre qu'une liste, et l'appareil oublie les autres
+async function client(M){const q=await crypto.subtle.importKey('raw',M,'AES-GCM',false,['decrypt']);for(const v of X.d||[]){let o;try{const d=b2(v);o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},q,d.slice(12))))}catch{continue}
+ const k=keys(),n={};if(!k.f){if(o.g=='ek')for(const g of G)if(k[g])n[g]=k[g];if(o.g!='ek'&&k.ek)n.ek=k.ek}n[o.g]=o.k;try{localStorage.setItem(KK,JSON.stringify(n))}catch{}full=false;audit=null;for(const g of G)delete open[g];await Promise.all(G.map(g=>tryOpen(g,n[g])));return o.g}return false}
+const mine=()=>{if(full)return'';const k=keys();return G.find(g=>k[g])||''};
 // avant de confier l'écran au client : l'appareil oublie les prix des autres types
 function lock(g){const k=keys(),n={};if(k[g])n[g]=k[g];try{localStorage.setItem(KK,JSON.stringify(n))}catch{}full=false;audit=null;for(const x of G)if(x!=g)delete open[x]}
 const get=g=>(full||E||all()[g]&&keys()[g]||!X?all()[g]:null)||open[g];
@@ -38,7 +43,7 @@ async function load(g,f,arts){const w=tag(f.name);if(w&&w!=g)throw w;if(g=='meno
  const p={};for(const nr in arts){const v=arts[nr].e&&r.p[arts[nr].e.replace(/\D/g,'')];if(v)p[nr]=v}if(!Object.keys(p).length)throw 'bad';
  for(const o of G)if(o!=g&&get(o)&&same(p,get(o).p))throw o;
  all()[g]={n:f.name,d:r.date,p};if(!save())throw 'full';return Object.keys(p).length}
-return{schutte,G,load,get,init,unlock,lock,get full(){return full},get audit(){return audit},key:g=>keys()[g]?url(keys()[g]):'',own:g=>!!all()[g],of:(g,nr)=>get(g)?.p[nr],del(g){delete all()[g];save()}}})();
+return{mine,serie:async()=>(await serie())?.codes||null,schutte,G,load,get,init,unlock,lock,get full(){return full},get audit(){return audit},key:g=>keys()[g]?url(keys()[g]):'',own:g=>!!all()[g],of:(g,nr)=>get(g)?.p[nr],del(g){delete all()[g];save()}}})();
 
 // Classeur Excel (.xlsx) minimal : une feuille par tableau, sans dépendance
 const Xlsx=(()=>{const T=new TextEncoder(),tab=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n}),crc=u=>{let c=-1;for(const b of u)c=tab[(c^b)&255]^c>>>8;return~c>>>0},e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
